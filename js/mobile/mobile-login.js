@@ -25,30 +25,43 @@
     function init(onSuccess) {
       applyBranding();
   
+      // Evitar listeners duplicados
+      const form = $('#m-login-form');
+      if (form && form._hermexBound) {
+        // Ya estaba inicializado, solo actualizamos el callback
+        form._hermexOnSuccess = onSuccess;
+        return;
+      }
+  
       $('#m-toggle-pass')?.addEventListener('click', () => {
         const inp = $('#m-login-pass');
         if (!inp) return;
         inp.type = inp.type === 'password' ? 'text' : 'password';
       });
   
-      $('#m-login-form')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const user = ($('#m-login-user')?.value || '').trim();
-        const pass = $('#m-login-pass')?.value || '';
-        const err = $('#m-login-error');
+      if (form) {
+        form._hermexBound = true;
+        form._hermexOnSuccess = onSuccess;
   
-        if (Auth.login(user, pass)) {
-          if (err) err.textContent = '';
-          const passInp = $('#m-login-pass');
-          if (passInp) passInp.value = '';
-          if (typeof onSuccess === 'function') onSuccess();
-        } else {
-          if (err) err.textContent = 'Credenciales incorrectas';
-          if (navigator.vibrate) {
-            try { navigator.vibrate([40, 60, 40]); } catch {}
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const user = ($('#m-login-user')?.value || '').trim();
+          const pass = $('#m-login-pass')?.value || '';
+          const err = $('#m-login-error');
+  
+          if (Auth.login(user, pass)) {
+            if (err) err.textContent = '';
+            const passInp = $('#m-login-pass');
+            if (passInp) passInp.value = '';
+            if (typeof form._hermexOnSuccess === 'function') form._hermexOnSuccess();
+          } else {
+            if (err) err.textContent = 'Credenciales incorrectas';
+            if (navigator.vibrate) {
+              try { navigator.vibrate([40, 60, 40]); } catch {}
+            }
           }
-        }
-      });
+        });
+      }
     }
   
     return { init, applyBranding };

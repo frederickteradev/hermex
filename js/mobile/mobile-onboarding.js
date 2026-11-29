@@ -53,7 +53,7 @@
       if (!Auth.isPasswordValid(pass)) return MobileModal.toast('Contraseña débil', true);
       if (pass !== pass2) return MobileModal.toast('Contraseñas no coinciden', true);
   
-      const presetCfg = HERMEX.presets[preset] || HERMEX.presets.general;
+      const presetCfg = (window.HERMEX && HERMEX.presets && HERMEX.presets[preset]) || HERMEX.presets.general;
   
       const db = Storage.get();
       Storage.update({
@@ -137,7 +137,10 @@
     }
   
     function init() {
-      // Navegación
+      // Siempre mostrar la pantalla de elegir ruta al iniciar
+      showPane('choose');
+  
+      // Navegación entre pantallas
       $$('[data-ob-path]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const path = btn.dataset.obPath;

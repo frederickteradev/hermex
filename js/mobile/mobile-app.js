@@ -3,10 +3,12 @@
    ============================================================ */
    document.addEventListener('DOMContentLoaded', () => {
     const $ = (s) => document.querySelector(s);
-    const elSplash    = $('#m-splash');
-    const elOnboarding= $('#m-onboarding');
-    const elLogin     = $('#m-login');
-    const elApp       = $('#m-app');
+    const elSplash     = $('#hermex-splash');
+    const elOnboarding = $('#m-onboarding');
+    const elLogin      = $('#m-login');
+    const elApp        = $('#m-app');
+  
+    console.log('[Mobile] Arrancando...');
   
     /* ---------- TEMA ---------- */
     try {
@@ -18,40 +20,66 @@
   
     /* ---------- CONEXIÓN UI ---------- */
     function updateConnectionUI() {
-      const status = Sheets.getStatus();
-      const dot = $('#m-conn-dot');
-      const label = $('#m-conn-label');
-      if (dot && label) {
-        dot.classList.toggle('online', status.key === 'online');
-        label.textContent = status.key === 'online' ? 'Conectado' : 'Local';
-      }
+      try {
+        const status = Sheets.getStatus();
+        const dot = $('#m-conn-dot');
+        const label = $('#m-conn-label');
+        if (dot && label) {
+          dot.classList.toggle('online', status.key === 'online');
+          label.textContent = status.key === 'online' ? 'Conectado' : 'Local';
+        }
+      } catch (e) { console.warn('[updateConnectionUI]', e); }
     }
   
     /* ---------- VISTAS ---------- */
+    function hideAllViews() {
+      if (elOnboarding) elOnboarding.classList.add('hidden');
+      if (elLogin) elLogin.classList.add('hidden');
+      if (elApp) elApp.classList.add('hidden');
+    }
+  
     function showOnboarding() {
-      elOnboarding?.classList.remove('hidden');
-      elLogin?.classList.add('hidden');
-      elApp?.classList.add('hidden');
-      MobileOnboarding.init();
+      console.log('[Mobile] Mostrando onboarding');
+      hideAllViews();
+      if (elOnboarding) elOnboarding.classList.remove('hidden');
+      try {
+        MobileOnboarding.init();
+      } catch (e) {
+        console.error('[MobileOnboarding.init]', e);
+      }
     }
   
     function showLogin() {
-      elOnboarding?.classList.add('hidden');
-      elLogin?.classList.remove('hidden');
-      elApp?.classList.add('hidden');
-      MobileLogin.init(() => showApp());
+      console.log('[Mobile] Mostrando login');
+      hideAllViews();
+      if (elLogin) elLogin.classList.remove('hidden');
+      try {
+        MobileLogin.init(() => showApp());
+      } catch (e) {
+        console.error('[MobileLogin.init]', e);
+      }
     }
   
     function showApp() {
-      elOnboarding?.classList.add('hidden');
-      elLogin?.classList.add('hidden');
-      elApp?.classList.remove('hidden');
-  
-      MobileScreens.refreshAll();
+      console.log('[Mobile] Mostrando app');
+      hideAllViews();
+      if (elApp) elApp.classList.remove('hidden');
+      try {
+        MobileScreens.refreshAll();
+      } catch (e) {
+        console.error('[MobileScreens.refreshAll]', e);
+      }
       updateConnectionUI();
     }
   
-    /* ---------- ESCÁNER: callbacks ---------- */
+    /* ---------- OCULTAR SPLASH ---------- */
+    function hideSplash() {
+      if (!elSplash) return;
+      elSplash.classList.add('hide');
+      setTimeout(() => { elSplash.style.display = 'none'; }, 700);
+    }
+  
+    /* ---------- ESCÁNER CALLBACKS ---------- */
     function scanForSearch() {
       MobileScanner.open({
         onResult: (code) => {
@@ -100,13 +128,11 @@
           const found = products.find((p) => p.sku.toLowerCase() === code.toLowerCase());
   
           if (found) {
-            // Abrir modal de movimiento con producto preseleccionado
             MobileScreens.openMovementModal();
             MobileScreens.setVal('#m-mov-product-id', found.id);
             MobileScreens.setVal('#m-mov-product-search', `${found.sku} — ${found.name}`);
             MobileModal.toast('Producto: ' + found.name);
           } else {
-            // No existe → ofrecer registrarlo
             MobileModal.confirm(
               `Código ${code} no registrado. ¿Registrar producto nuevo?`,
               () => {
@@ -120,22 +146,28 @@
     }
   
     /* ---------- NAVBAR ---------- */
-    MobileNav.init({ onScan: scanFromNavbar });
-  
-    // Re-render al cambiar de tab
-    MobileNav.onChange((name) => {
-      if (name === 'dashboard') MobileScreens.renderDashboard();
-      if (name === 'inventory') MobileScreens.renderInventory();
-      if (name === 'movements') MobileScreens.renderMovements();
-      if (name === 'settings')  MobileScreens.renderSettings();
-    });
+    try {
+      MobileNav.init({ onScan: scanFromNavbar });
+      MobileNav.onChange((name) => {
+        if (name === 'dashboard') MobileScreens.renderDashboard();
+        if (name === 'inventory') MobileScreens.renderInventory();
+        if (name === 'movements') MobileScreens.renderMovements();
+        if (name === 'settings')  MobileScreens.renderSettings();
+      });
+    } catch (e) {
+      console.error('[MobileNav.init]', e);
+    }
   
     /* ---------- SCREENS ---------- */
-    MobileScreens.init({
-      onScanForSearch: scanForSearch,
-      onScanForProduct: scanForProduct,
-      onScanForMovement: scanForMovement
-    });
+    try {
+      MobileScreens.init({
+        onScanForSearch: scanForSearch,
+        onScanForProduct: scanForProduct,
+        onScanForMovement: scanForMovement
+      });
+    } catch (e) {
+      console.error('[MobileScreens.init]', e);
+    }
   
     /* ---------- HEADER: THEME / LOGOUT ---------- */
     $('#m-theme-toggle')?.addEventListener('click', () => {
@@ -150,7 +182,100 @@
       });
     });
   
-    /* ---------- ONBOARDING / INSTALACIÓN ---------- */
+    /* ---------- CONECTAR OTRO SISTEMA ---------- */
+    const modalSwitch = $('#m-modal-switch');
+    const switchUrl   = $('#m-switch-url');
+    const switchToken = $('#m-switch-token');
+    const switchStatus= $('#m-switch-status');
+    const btnConfirmSwitch = $('#m-confirm-switch');
+  
+    function openSwitchModal() {
+      if (!modalSwitch) return;
+      switchUrl.value = '';
+      switchToken.value = '';
+      switchStatus.textContent = '';
+      switchStatus.className = 'm-status-box';
+      btnConfirmSwitch.disabled = true;
+      MobileModal.show('m-modal-switch');
+    }
+  
+    function closeSwitchModal() {
+      MobileModal.hide('m-modal-switch');
+    }
+  
+    async function testSwitchConnection() {
+      const url = switchUrl.value.trim();
+      const token = switchToken.value.trim();
+  
+      if (!url) {
+        switchStatus.className = 'm-status-box err';
+        switchStatus.textContent = 'Ingresa la URL del Web App';
+        btnConfirmSwitch.disabled = true;
+        return;
+      }
+  
+      switchStatus.className = 'm-status-box loading';
+      switchStatus.textContent = 'Verificando conexión...';
+      btnConfirmSwitch.disabled = true;
+  
+      const res = await Sheets.ping(url, token);
+  
+      if (res.ok) {
+        switchStatus.className = 'm-status-box ok';
+        switchStatus.textContent = '✓ Conexión exitosa';
+        btnConfirmSwitch.disabled = false;
+      } else {
+        switchStatus.className = 'm-status-box err';
+        switchStatus.textContent = '✗ ' + (res.error || 'No se pudo conectar');
+        btnConfirmSwitch.disabled = true;
+      }
+    }
+  
+    async function connectNewSheet() {
+      const url = switchUrl.value.trim();
+      const token = switchToken.value.trim();
+  
+      if (!url) {
+        switchStatus.className = 'm-status-box err';
+        switchStatus.textContent = 'URL vacía';
+        return;
+      }
+  
+      switchStatus.className = 'm-status-box loading';
+      switchStatus.textContent = 'Conectando...';
+      btnConfirmSwitch.disabled = true;
+  
+      const res = await Auth.connectSheet(url, token);
+  
+      if (!res.ok) {
+        switchStatus.className = 'm-status-box err';
+        switchStatus.textContent = '✗ ' + res.error;
+        btnConfirmSwitch.disabled = false;
+        return;
+      }
+  
+      switchStatus.className = 'm-status-box ok';
+      switchStatus.textContent = '✓ Conectado. Inicia sesión con el usuario del nuevo sistema.';
+  
+      setTimeout(() => {
+        closeSwitchModal();
+        showLogin();
+        MobileModal.toast('Nuevo Sheet conectado');
+      }, 900);
+    }
+  
+    $('#m-btn-switch-system')?.addEventListener('click', openSwitchModal);
+    $('#m-close-switch')?.addEventListener('click', closeSwitchModal);
+    $('#m-cancel-switch')?.addEventListener('click', closeSwitchModal);
+    $('#m-test-switch')?.addEventListener('click', testSwitchConnection);
+    $('#m-form-switch')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      connectNewSheet();
+    });
+  
+    document.addEventListener('hermex:open-switch', () => openSwitchModal());
+  
+    /* ---------- ONBOARDING/INSTALL EVENTS ---------- */
     window.addEventListener('hermex:installed', () => {
       try {
         Theme.apply();
@@ -159,22 +284,8 @@
       showLogin();
     });
   
-    /* ---------- SHEETS: editar / probar / pull ---------- */
-    $('#m-edit-sheets')?.addEventListener('click', () => {
-      const pass = prompt('Contraseña actual para editar la conexión:');
-      if (!pass) return;
-      if (!Auth.verifyPassword(pass)) return MobileModal.toast('Contraseña incorrecta', true);
-  
-      const cfg = Storage.get().config.sheets || {};
-      const url = prompt('URL del Web App:', cfg.url || '');
-      if (url === null) return;
-      const token = prompt('Token (opcional):', cfg.token || '');
-      if (token === null) return;
-  
-      Settings.saveSheets(url.trim(), token.trim());
-      MobileScreens.renderSettings();
-      MobileModal.toast('Conexión actualizada');
-    });
+    /* ---------- SHEETS: editar/probar/pull ---------- */
+    $('#m-edit-sheets')?.addEventListener('click', openSwitchModal);
   
     $('#m-test-sheets')?.addEventListener('click', async () => {
       const res = await Settings.testSheets();
@@ -192,34 +303,41 @@
       }
     });
   
-    /* ---------- ARRANQUE ---------- */
-    setTimeout(() => {
-      // Ocultar splash
-      elSplash?.classList.add('hide');
-      setTimeout(() => elSplash?.classList.add('hidden'), 450);
+    /* ---------- ARRANQUE REAL ---------- */
+    function boot() {
+      const db = Storage.get();
+      const isInstalled = db.installed === true;
+      const isLoggedIn = Auth.isLoggedIn();
   
-      // Ruta inicial
-      if (!Onboarding.isInstalled?.() && !Storage.get().installed) {
+      console.log('[Mobile] installed:', isInstalled, '| logged:', isLoggedIn);
+  
+      if (!isInstalled) {
+        // PRIMERA VEZ → Onboarding con modal elegir ruta
         showOnboarding();
-      } else if (Auth.isLoggedIn()) {
+      } else if (isLoggedIn) {
+        // YA INSTALADO Y LOGUEADO → App
         showApp();
       } else {
+        // INSTALADO PERO NO LOGUEADO → Login
         showLogin();
       }
   
-      // Deep links (?action=scan | movements)
+      // Después de 2.4s ocultar splash (deja ver la animación)
+      setTimeout(hideSplash, 2400);
+  
+      // Deep links
       const params = new URLSearchParams(location.search);
       const action = params.get('action');
-      if (action === 'scan' && Auth.isLoggedIn()) {
-        showApp();
+      if (action === 'scan' && isLoggedIn) {
         setTimeout(() => scanFromNavbar(), 500);
-      } else if (action === 'movements' && Auth.isLoggedIn()) {
-        showApp();
+      } else if (action === 'movements' && isLoggedIn) {
         setTimeout(() => MobileNav.setScreen('movements'), 400);
       }
-    }, 900);
+    }
   
-    /* ---------- RED ---------- */
+    // Ejecutar arranque
+    boot();
+  
     window.addEventListener('online', updateConnectionUI);
     window.addEventListener('offline', updateConnectionUI);
   });
