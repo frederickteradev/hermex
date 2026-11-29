@@ -1,25 +1,18 @@
 /* ============================================================
-   HERMEX — Service Worker (PWA)
+   HERMEX — Service Worker
    ============================================================ */
-   const VERSION = 'hermex-v2.6.0';
-   const STATIC_CACHE = `${VERSION}-static`;
-   const RUNTIME_CACHE = `${VERSION}-runtime`;
-   
-   const APP_SHELL = [
+   const CACHE = 'hermex-v3';
+
+   const SHELL = [
      './',
      './index.html',
      './mobile.html',
-     './offline.html',
      './manifest.json',
-   
-     // CSS
      './css/base.css',
      './css/layout.css',
      './css/components.css',
      './css/onboarding.css',
      './css/mobile.css',
-   
-     // JS compartido
      './js/config.js',
      './js/storage.js',
      './js/theme.js',
@@ -31,8 +24,6 @@
      './js/settings.js',
      './js/onboarding.js',
      './js/app.js',
-   
-     // JS móvil
      './js/mobile/mobile-app.js',
      './js/mobile/mobile-nav.js',
      './js/mobile/mobile-screens.js',
@@ -42,78 +33,36 @@
      './js/mobile/mobile-modal.js'
    ];
    
-   /* ---------- INSTALL ---------- */
-   self.addEventListener('install', (event) => {
-     event.waitUntil(
-       caches.open(STATIC_CACHE)
-         .then((cache) => {
-           return Promise.all(
-             APP_SHELL.map((url) =>
-               cache.add(url).catch((err) => {
-                 console.warn('[SW] No se pudo cachear:', url, err);
-               })
-             )
-           );
-         })
+   self.addEventListener('install', (e) => {
+     e.waitUntil(
+       caches.open(CACHE)
+         .then((c) => c.addAll(SHELL).catch(() => {}))
          .then(() => self.skipWaiting())
      );
    });
    
-   /* ---------- ACTIVATE ---------- */
-   self.addEventListener('activate', (event) => {
-     event.waitUntil(
+   self.addEventListener('activate', (e) => {
+     e.waitUntil(
        caches.keys().then((keys) =>
-         Promise.all(
-           keys
-             .filter((k) => k !== STATIC_CACHE && k !== RUNTIME_CACHE)
-             .map((k) => caches.delete(k))
-         )
+         Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
        ).then(() => self.clients.claim())
      );
    });
    
-   /* ---------- FETCH ---------- */
-   self.addEventListener('fetch', (event) => {
-     const req = event.request;
-     const url = new URL(req.url);
-   
-     if (url.origin !== self.location.origin) return;
+   self.addEventListener('fetch', (e) => {
+     const req = e.request;
      if (req.method !== 'GET') return;
+     const url = new URL(req.url);
+     if (url.origin !== self.location.origin) return;
    
-     const accept = req.headers.get('accept') || '';
-     const isHTML = accept.includes('text/html') || url.pathname.endsWith('.html') || url.pathname === '/';
-   
-     if (isHTML) {
-       event.respondWith(
-         fetch(req)
-           .then((res) => {
-             const copy = res.clone();
-             caches.open(RUNTIME_CACHE).then((cache) => cache.put(req, copy));
-             return res;
-           })
-           .catch(() =>
-             caches.match(req).then((cached) => cached || caches.match('./offline.html'))
-           )
-       );
-       return;
-     }
-   
-     event.respondWith(
+     e.respondWith(
        caches.match(req).then((cached) => {
          if (cached) return cached;
-         return fetch(req)
-           .then((res) => {
-             if (res && res.status === 200 && res.type === 'basic') {
-               const copy = res.clone();
-               caches.open(RUNTIME_CACHE).then((cache) => cache.put(req, copy));
-             }
-             return res;
-           })
-           .catch(() => caches.match('./offline.html'));
+         return fetch(req).then((res) => {
+           const copy = res.clone();
+           caches.open(CACHE).then((c) => c.put(req, copy));
+           return res;
+         }).catch(() => caches.match('./index.html'));
        })
      );
-   });
-   
-   self.addEventListener('message', (event) => {
-     if (event.data === 'SKIP_WAITING') self.skipWaiting();
    });
