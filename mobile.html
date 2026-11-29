@@ -5,16 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0" />
   <title>HERMEX</title>
 
-  <!-- ============ PWA ============ -->
+  <!-- PWA -->
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#1e1830" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="HERMEX" />
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
 
-  <!-- ============ Redirección a escritorio si es PC ============ -->
+  <!-- Redirección a escritorio si es PC -->
   <script>
     (function () {
       try {
@@ -32,18 +30,15 @@
     })();
   </script>
 
-  <!-- ============ CSS ============ -->
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/mobile.css" />
 
-  <!-- ============ ZXing (fallback para escáner) ============ -->
+  <!-- ZXing (fallback para escáner) -->
   <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js" defer></script>
 </head>
 <body class="m-body">
 
-  <!-- ============================================================
-       SPLASH SCREEN
-       ============================================================ -->
+  <!-- SPLASH -->
   <div id="m-splash" class="m-splash">
     <div class="m-splash-logo">
       <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -54,13 +49,9 @@
     <p class="m-splash-sub">Core Inventory System</p>
   </div>
 
-  <!-- ============================================================
-       VISTA: ONBOARDING
-       ============================================================ -->
+  <!-- ONBOARDING -->
   <section id="m-onboarding" class="m-view hidden">
     <div class="m-onboarding-wrap">
-
-      <!-- Pantalla: elegir ruta -->
       <div id="m-ob-choose" class="m-ob-pane">
         <div class="m-ob-logo">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -72,43 +63,30 @@
 
         <button class="m-option-card" data-ob-path="new">
           <div class="m-option-icon primary">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </div>
           <div class="m-option-text">
             <strong>Crear sistema nuevo</strong>
             <span>Configura todo desde cero con tu Google Sheet.</span>
           </div>
-          <svg class="m-option-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="9 18 15 12 9 6"/>
-          </svg>
+          <svg class="m-option-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
 
         <button class="m-option-card" data-ob-path="existing">
           <div class="m-option-icon accent">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="7 10 12 15 17 10"/>
-              <line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           </div>
           <div class="m-option-text">
             <strong>Ya tengo sistema</strong>
             <span>Conecta tu Google Sheet existente y retoma tus datos.</span>
           </div>
-          <svg class="m-option-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="9 18 15 12 9 6"/>
-          </svg>
+          <svg class="m-option-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
       </div>
 
-      <!-- Pantalla: sistema nuevo -->
       <div id="m-ob-new" class="m-ob-pane hidden">
         <button class="m-back-btn" data-ob-back>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="15 18 9 12 15 6"/>
-          </svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
           Atrás
         </button>
         <h2 class="m-ob-h2">Nuevo sistema</h2>
@@ -163,19 +141,14 @@
         </div>
 
         <button id="m-ob-create" class="m-btn m-btn-accent m-btn-block">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
           Crear e instalar
         </button>
       </div>
 
-      <!-- Pantalla: sistema existente -->
       <div id="m-ob-existing" class="m-ob-pane hidden">
         <button class="m-back-btn" data-ob-back>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="15 18 9 12 15 6"/>
-          </svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
           Atrás
         </button>
         <h2 class="m-ob-h2">Conectar sistema</h2>
@@ -193,19 +166,14 @@
         <div id="m-ob-exist-status" class="m-status-box"></div>
 
         <button id="m-ob-connect" class="m-btn m-btn-accent m-btn-block">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-          </svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
           Conectar y entrar
         </button>
       </div>
     </div>
   </section>
 
-  <!-- ============================================================
-       VISTA: LOGIN
-       ============================================================ -->
+  <!-- LOGIN -->
   <section id="m-login" class="m-view hidden">
     <div class="m-login-wrap">
       <div class="m-login-logo">
@@ -226,33 +194,32 @@
           <div class="m-input-action">
             <input id="m-login-pass" type="password" placeholder="••••••••" autocomplete="current-password" required />
             <button type="button" id="m-toggle-pass" class="m-input-icon" title="Mostrar clave">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
-              </svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
             </button>
           </div>
         </div>
         <p id="m-login-error" class="m-error"></p>
         <button type="submit" class="m-btn m-btn-accent m-btn-block">
           Ingresar
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
-          </svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </button>
         <div class="m-login-meta">
           <span id="m-login-db" class="m-pill m-pill-local">Local</span>
-          <span class="m-hint">v2.6</span>
         </div>
+        <button type="button" id="m-btn-switch-system" class="m-btn m-btn-outline m-btn-block" style="margin-top: 10px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Conectar otro sistema
+        </button>
       </form>
     </div>
   </section>
 
-  <!-- ============================================================
-       VISTA: APP PRINCIPAL
-       ============================================================ -->
+  <!-- APP PRINCIPAL -->
   <div id="m-app" class="m-app hidden">
-
-    <!-- Header superior fijo -->
     <header class="m-header">
       <div class="m-header-left">
         <div class="m-brand">HERMEX</div>
@@ -263,36 +230,21 @@
       </div>
       <div class="m-header-right">
         <button id="m-theme-toggle" class="m-icon-btn" title="Modo claro/oscuro">
-          <svg id="m-icon-theme" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="5"/>
-            <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-          </svg>
+          <svg id="m-icon-theme" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
         </button>
         <button id="m-logout-btn" class="m-icon-btn m-icon-danger" title="Cerrar sesión">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-            <polyline points="16 17 21 12 16 7"/>
-            <line x1="21" y1="12" x2="9" y2="12"/>
-          </svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         </button>
       </div>
     </header>
 
-    <!-- Contenido scrollable -->
     <main id="m-main" class="m-main">
-
-      <!-- ===== PANTALLA: DASHBOARD ===== -->
+      <!-- DASHBOARD -->
       <section id="m-screen-dashboard" class="m-screen active">
         <div class="m-screen-head">
           <h1>Resumen</h1>
           <p>Estado general del inventario</p>
         </div>
-
         <div class="m-kpi-grid">
           <div class="m-kpi">
             <span class="m-kpi-label">Referencias</span>
@@ -311,7 +263,6 @@
             <strong id="m-stat-value" class="m-kpi-value">$0.00</strong>
           </div>
         </div>
-
         <div class="m-section-head">
           <h2>Actividad reciente</h2>
           <span class="m-hint">Últimas 6</span>
@@ -319,76 +270,51 @@
         <div id="m-recent-movs" class="m-list"></div>
       </section>
 
-      <!-- ===== PANTALLA: CATÁLOGO ===== -->
+      <!-- CATÁLOGO -->
       <section id="m-screen-inventory" class="m-screen hidden">
         <div class="m-screen-head">
           <h1>Catálogo</h1>
           <p>Administra productos y stock</p>
         </div>
-
         <div class="m-search-row">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <input id="m-search-product" type="search" placeholder="Buscar por nombre o código..." />
           <button id="m-scan-inline" class="m-search-scan" title="Escanear">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
-              <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
-              <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
-              <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
-              <line x1="7" y1="12" x2="17" y2="12"/>
-            </svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
           </button>
         </div>
-
         <div class="m-chip-row" id="m-cat-chips"></div>
-
         <button id="m-new-product" class="m-btn m-btn-accent m-btn-block m-mt">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-          </svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Registrar ítem
         </button>
-
         <div id="m-products-list" class="m-list m-mt"></div>
       </section>
 
-      <!-- ===== PANTALLA: MOVIMIENTOS ===== -->
+      <!-- MOVIMIENTOS -->
       <section id="m-screen-movements" class="m-screen hidden">
         <div class="m-screen-head">
           <h1>Movimientos</h1>
           <p>Historial de entradas y salidas</p>
         </div>
-
         <div class="m-search-row">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <input id="m-search-movs" type="search" placeholder="Filtrar historial..." />
         </div>
-
         <button id="m-new-movement" class="m-btn m-btn-accent m-btn-block m-mt">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="17 1 21 5 17 9"/>
-            <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
-            <polyline points="7 23 3 19 7 15"/>
-            <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
-          </svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
           Registrar operación
         </button>
-
         <div id="m-movs-list" class="m-list m-mt"></div>
       </section>
 
-      <!-- ===== PANTALLA: AJUSTES ===== -->
+      <!-- AJUSTES -->
       <section id="m-screen-settings" class="m-screen hidden">
         <div class="m-screen-head">
           <h1>Ajustes</h1>
           <p>Configuración del sistema</p>
         </div>
 
-        <!-- Empresa -->
         <div class="m-card">
           <div class="m-card-title">Empresa</div>
           <div class="m-field">
@@ -404,12 +330,9 @@
               <option value="tecnologia">Tecnología / Hardware</option>
             </select>
           </div>
-          <button id="m-save-company" class="m-btn m-btn-primary m-btn-block">
-            Guardar perfil
-          </button>
+          <button id="m-save-company" class="m-btn m-btn-primary m-btn-block">Guardar perfil</button>
         </div>
 
-        <!-- Categorías -->
         <div class="m-card">
           <div class="m-card-title">Categorías</div>
           <div class="m-inline-add">
@@ -419,7 +342,6 @@
           <div id="m-cats-list" class="m-chips m-mt"></div>
         </div>
 
-        <!-- Google Sheets -->
         <div class="m-card">
           <div class="m-card-title">
             Google Sheets
@@ -434,13 +356,12 @@
             <input id="m-cfg-token" type="text" readonly />
           </div>
           <div class="m-btn-row">
-            <button id="m-edit-sheets" class="m-btn m-btn-outline m-btn-sm">Editar</button>
+            <button id="m-edit-sheets" class="m-btn m-btn-outline m-btn-sm">Cambiar sistema</button>
             <button id="m-test-sheets" class="m-btn m-btn-outline m-btn-sm">Probar</button>
             <button id="m-pull-sheets" class="m-btn m-btn-outline m-btn-sm">Descargar</button>
           </div>
         </div>
 
-        <!-- Seguridad -->
         <div class="m-card">
           <div class="m-card-title">Credenciales</div>
           <div class="m-field">
@@ -455,12 +376,9 @@
             <label>Nueva contraseña</label>
             <input id="m-cfg-pass-new" type="password" placeholder="Mín. 8 caract." />
           </div>
-          <button id="m-save-creds" class="m-btn m-btn-primary m-btn-block">
-            Actualizar credenciales
-          </button>
+          <button id="m-save-creds" class="m-btn m-btn-primary m-btn-block">Actualizar credenciales</button>
         </div>
 
-        <!-- Respaldo -->
         <div class="m-card">
           <div class="m-card-title">Respaldo</div>
           <div class="m-btn-row">
@@ -470,79 +388,50 @@
           </div>
         </div>
 
-        <!-- Vista -->
         <div class="m-card">
           <div class="m-card-title">Vista</div>
           <p class="m-hint">Puedes cambiar a la versión de escritorio si lo prefieres.</p>
-          <button id="m-go-desktop" class="m-btn m-btn-outline m-btn-block m-mt">
-            Ver versión escritorio
-          </button>
+          <button id="m-go-desktop" class="m-btn m-btn-outline m-btn-block m-mt">Ver versión escritorio</button>
         </div>
 
         <div class="m-bottom-space"></div>
       </section>
     </main>
 
-    <!-- ============================================================
-         NAVBAR INFERIOR
-         ============================================================ -->
     <nav class="m-navbar">
       <button class="m-nav-item active" data-nav="dashboard">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
-          <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
-        </svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
         <span>Resumen</span>
       </button>
       <button class="m-nav-item" data-nav="inventory">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-        </svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
         <span>Catálogo</span>
       </button>
       <button class="m-nav-scan" id="m-nav-scan" title="Escanear producto">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
-          <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
-          <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
-          <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
-          <line x1="7" y1="12" x2="17" y2="12"/>
-        </svg>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
       </button>
       <button class="m-nav-item" data-nav="movements">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
-          <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
-        </svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
         <span>Movs</span>
       </button>
       <button class="m-nav-item" data-nav="settings">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span>Ajustes</span>
       </button>
     </nav>
   </div>
 
-  <!-- ============================================================
-       ESCÁNER FULLSCREEN
-       ============================================================ -->
+  <!-- ESCÁNER FULLSCREEN -->
   <div id="m-scanner" class="m-scanner hidden">
     <video id="m-scanner-video" class="m-scanner-video" playsinline muted></video>
     <div class="m-scanner-overlay">
       <div class="m-scanner-top">
         <button id="m-scanner-close" class="m-scanner-close">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
         <div class="m-scanner-title">Escanear código</div>
         <button id="m-scanner-flash" class="m-scanner-close" title="Linterna">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-          </svg>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
         </button>
       </div>
       <div class="m-scanner-frame">
@@ -552,9 +441,7 @@
     </div>
   </div>
 
-  <!-- ============================================================
-       MODAL: PRODUCTO (bottom sheet)
-       ============================================================ -->
+  <!-- MODAL PRODUCTO -->
   <div id="m-modal-product" class="m-modal hidden">
     <div class="m-modal-bg"></div>
     <div class="m-modal-sheet">
@@ -563,29 +450,18 @@
         <h2 id="m-modal-product-title">Nuevo ítem</h2>
         <button id="m-close-product" class="m-modal-close">&times;</button>
       </div>
-
       <form id="m-form-product" class="m-modal-form">
         <input type="hidden" id="m-prod-id" />
-
         <div class="m-field">
           <label>Código / SKU</label>
           <div class="m-input-action">
             <input id="m-prod-sku" placeholder="Escanea o escribe..." required />
             <button type="button" id="m-prod-scan-btn" class="m-input-icon" title="Escanear">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
-                <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
-                <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
-                <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
-                <line x1="7" y1="12" x2="17" y2="12"/>
-              </svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
             </button>
           </div>
-          <button type="button" id="m-prod-auto-btn" class="m-btn m-btn-outline m-btn-sm m-mt">
-            Sin código (generar automático)
-          </button>
+          <button type="button" id="m-prod-auto-btn" class="m-btn m-btn-outline m-btn-sm m-mt">Sin código (generar automático)</button>
         </div>
-
         <div class="m-field">
           <label>Nombre</label>
           <input id="m-prod-name" placeholder="Ej. Router AC1200" required />
@@ -608,7 +484,6 @@
             <input id="m-prod-price" type="number" min="0" step="0.01" value="0" />
           </div>
         </div>
-
         <div class="m-modal-footer">
           <button type="button" id="m-cancel-product" class="m-btn m-btn-outline">Cancelar</button>
           <button type="submit" class="m-btn m-btn-accent">Guardar</button>
@@ -617,9 +492,7 @@
     </div>
   </div>
 
-  <!-- ============================================================
-       MODAL: MOVIMIENTO (bottom sheet)
-       ============================================================ -->
+  <!-- MODAL MOVIMIENTO -->
   <div id="m-modal-movement" class="m-modal hidden">
     <div class="m-modal-bg"></div>
     <div class="m-modal-sheet">
@@ -628,26 +501,18 @@
         <h2>Registrar operación</h2>
         <button id="m-close-movement" class="m-modal-close">&times;</button>
       </div>
-
       <form id="m-form-movement" class="m-modal-form">
         <div class="m-field">
           <label>Producto</label>
           <div class="m-input-action">
             <input id="m-mov-product-search" placeholder="Buscar producto..." autocomplete="off" required />
             <button type="button" id="m-mov-scan-btn" class="m-input-icon" title="Escanear">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
-                <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
-                <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
-                <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
-                <line x1="7" y1="12" x2="17" y2="12"/>
-              </svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
             </button>
           </div>
           <input type="hidden" id="m-mov-product-id" />
           <div id="m-mov-autocomplete" class="m-autocomplete hidden"></div>
         </div>
-
         <div class="m-field">
           <label>Tipo</label>
           <div class="m-toggle-row">
@@ -655,17 +520,14 @@
             <button type="button" class="m-toggle" data-type="out">SALIDA</button>
           </div>
         </div>
-
         <div class="m-field">
           <label>Cantidad</label>
           <input id="m-mov-qty" type="number" min="1" value="1" required />
         </div>
-
         <div class="m-field">
           <label>Nota (opcional)</label>
           <input id="m-mov-note" placeholder="Ej. Compra proveedor" />
         </div>
-
         <div class="m-modal-footer">
           <button type="button" id="m-cancel-movement" class="m-btn m-btn-outline">Cancelar</button>
           <button type="submit" class="m-btn m-btn-accent">Procesar</button>
@@ -674,13 +536,37 @@
     </div>
   </div>
 
-  <!-- Toast -->
+  <!-- MODAL CONECTAR OTRO SISTEMA -->
+  <div id="m-modal-switch" class="m-modal hidden">
+    <div class="m-modal-bg"></div>
+    <div class="m-modal-sheet">
+      <div class="m-modal-handle"></div>
+      <div class="m-modal-head">
+        <h2>Conectar otro sistema</h2>
+        <button id="m-close-switch" class="m-modal-close">&times;</button>
+      </div>
+      <form id="m-form-switch" class="m-modal-form">
+        <div class="m-field">
+          <label>URL del Web App</label>
+          <input id="m-switch-url" type="url" placeholder="https://script.google.com/..." />
+        </div>
+        <div class="m-field">
+          <label>Token de seguridad</label>
+          <input id="m-switch-token" type="text" placeholder="Clave del script" />
+        </div>
+        <div id="m-switch-status" class="m-status-box"></div>
+        <div class="m-modal-footer">
+          <button type="button" id="m-cancel-switch" class="m-btn m-btn-outline">Cancelar</button>
+          <button type="button" id="m-test-switch" class="m-btn m-btn-outline">Verificar</button>
+          <button type="submit" id="m-confirm-switch" class="m-btn m-btn-accent" disabled>Conectar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="m-toast" class="m-toast hidden"></div>
 
-  <!-- ============================================================
-       SCRIPTS
-       ============================================================ -->
-  <!-- Compartidos (misma lógica que escritorio) -->
+  <!-- SCRIPTS -->
   <script src="js/config.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/theme.js"></script>
@@ -691,7 +577,6 @@
   <script src="js/dashboard.js"></script>
   <script src="js/settings.js"></script>
 
-  <!-- Móvil -->
   <script src="js/mobile/mobile-scanner.js"></script>
   <script src="js/mobile/mobile-modal.js"></script>
   <script src="js/mobile/mobile-nav.js"></script>
@@ -700,7 +585,6 @@
   <script src="js/mobile/mobile-login.js"></script>
   <script src="js/mobile/mobile-app.js"></script>
 
-  <!-- Service Worker -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

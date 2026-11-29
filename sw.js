@@ -1,11 +1,6 @@
 /* ============================================================
    HERMEX — Service Worker (PWA)
-   Estrategia:
-   - HTML: network-first (para tener siempre versión fresca)
-   - CSS/JS/íconos: cache-first (rápido + offline)
-   - Fallback: offline.html
    ============================================================ */
-
    const VERSION = 'hermex-v2.6.0';
    const STATIC_CACHE = `${VERSION}-static`;
    const RUNTIME_CACHE = `${VERSION}-runtime`;
@@ -44,13 +39,7 @@
      './js/mobile/mobile-scanner.js',
      './js/mobile/mobile-onboarding.js',
      './js/mobile/mobile-login.js',
-     './js/mobile/mobile-modal.js',
-   
-     // Íconos
-     './icons/icon-192.png',
-     './icons/icon-512.png',
-     './icons/icon-maskable.png',
-     './icons/apple-touch-icon.png'
+     './js/mobile/mobile-modal.js'
    ];
    
    /* ---------- INSTALL ---------- */
@@ -88,16 +77,12 @@
      const req = event.request;
      const url = new URL(req.url);
    
-     // No interceptar otros orígenes (ej. Google Apps Script)
      if (url.origin !== self.location.origin) return;
-   
-     // No interceptar métodos que no sean GET
      if (req.method !== 'GET') return;
    
      const accept = req.headers.get('accept') || '';
      const isHTML = accept.includes('text/html') || url.pathname.endsWith('.html') || url.pathname === '/';
    
-     // HTML → network-first con fallback a cache y luego offline.html
      if (isHTML) {
        event.respondWith(
          fetch(req)
@@ -113,7 +98,6 @@
        return;
      }
    
-     // Resto (CSS, JS, íconos) → cache-first
      event.respondWith(
        caches.match(req).then((cached) => {
          if (cached) return cached;
@@ -130,7 +114,6 @@
      );
    });
    
-   /* ---------- MENSAJES (skipWaiting manual) ---------- */
    self.addEventListener('message', (event) => {
      if (event.data === 'SKIP_WAITING') self.skipWaiting();
    });
