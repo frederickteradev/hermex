@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>HERMEX — Core Inventory System</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1e1830" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HERMEX" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png" />
+
+  <!-- Redirección móvil -->
+  <script>
+    (function () {
+      try {
+        const forced = localStorage.getItem('hermex_force_view');
+        const ua = navigator.userAgent || '';
+        const isMobileUA = /Android|iPhone|iPad|iPod|Mobile|Opera Mini/i.test(ua);
+        const isSmallScreen = window.matchMedia('(max-width: 768px)').matches;
+        if (forced === 'mobile') { location.replace('mobile.html'); return; }
+        if (forced === 'desktop') return;
+        if (isMobileUA && isSmallScreen) location.replace('mobile.html');
+      } catch (e) { console.warn('[HERMEX redirect]', e); }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/onboarding.css" />
+</head>
+<body>
+
+  <!-- ======================== ONBOARDING ======================== -->
+  <section id="onboarding-view" class="onboarding-view hidden">
+    <div class="onboarding-panel">
+
+      <!-- MODAL ELEGIR RUTA -->
+      <div id="modal-path-chooser" class="modal hidden">
+        <div class="modal-box" style="max-width: 460px;">
+          <div class="modal-header">
+            <div class="modal-title-group">
+              <div class="modal-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+              </div>
+              <div>
+                <h3>Bienvenido a HERMEX</h3>
+                <span class="hint">¿Cómo quieres empezar?</span>
+              </div>
+            </div>
+          </div>
+          <div class="form-stack">
+            <button id="ob-choose-new" class="btn btn-accent btn-block" style="justify-content: flex-start;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Crear sistema nuevo
+            </button>
+            <button id="ob-choose-existing" class="btn btn-outline btn-block" style="justify-content: flex-start;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Ya tengo sistema (conectar con URL + token)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANE CONECTAR SISTEMA EXISTENTE -->
+      <div class="ob-pane hidden" id="ob-existing" style="max-width: 460px;">
+        <div class="ob-header">
+          <div class="brand-mark">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+          <div>
+            <h1>Conectar sistema</h1>
+            <p class="hint">Ingresa la URL y el token de tu Google Sheet existente.</p>
+          </div>
+        </div>
+        <div class="form-stack">
+          <div class="field">
+            <label>URL del Web App</label>
+            <input id="ob-exist-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+          <div class="field">
+            <label>Token de seguridad</label>
+            <input id="ob-exist-token" type="text" placeholder="Clave compartida con el script" />
+          </div>
+          <div id="ob-exist-status" class="ob-status"></div>
+          <div class="btn-group">
+            <button id="ob-exist-connect" class="btn btn-accent" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Conectar y entrar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEPPER -->
+      <div class="ob-stepper">
+        <div class="ob-step active" data-step="1"><span>1</span> Conexión</div>
+        <div class="ob-step" data-step="2"><span>2</span> Empresa</div>
+        <div class="ob-step" data-step="3"><span>3</span> Credenciales</div>
+      </div>
+
+      <!-- PASO 1 -->
+      <div class="ob-pane" data-pane="1">
+        <div class="ob-header">
+          <div class="brand-mark">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div>
+            <h1>Bienvenido a HERMEX</h1>
+            <p class="hint">Primero conectemos tu base de datos en Google Sheets.</p>
+          </div>
+        </div>
+        <div class="form-stack">
+          <div class="field">
+            <label>URL del Web App (Apps Script)</label>
+            <input id="ob-sheets-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+          <div class="field">
+            <label>Token de seguridad (opcional)</label>
+            <input id="ob-sheets-token" type="text" placeholder="Clave compartida con el script" />
+          </div>
+          <div id="ob-sheets-status" class="ob-status"></div>
+          <div class="btn-group">
+            <button id="ob-test-sheets" class="btn btn-outline">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              Probar Conexión
+            </button>
+            <button id="ob-next-1" class="btn btn-accent" disabled>
+              Continuar
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 2 -->
+      <div class="ob-pane hidden" data-pane="2">
+        <div class="ob-header">
+          <div class="brand-mark">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <div>
+            <h1>Datos del Negocio</h1>
+            <p class="hint">Personaliza el sistema para tu empresa.</p>
+          </div>
+        </div>
+        <div class="form-stack">
+          <div class="field">
+            <label>Nombre Comercial</label>
+            <input id="ob-company" type="text" placeholder="Ej. Abasto La Esquina" required />
+          </div>
+          <div class="field">
+            <label>Plantilla de Rubro</label>
+            <select id="ob-preset">
+              <option value="general">Comercio / Ventas General</option>
+              <option value="abasto">Abasto / Minimarket / Víveres</option>
+              <option value="fibra">Empresa de Fibra Óptica / ISP</option>
+              <option value="tecnologia">Tienda de Tecnología / Hardware</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Logo (opcional)</label>
+            <input id="ob-logo-file" type="file" accept="image/*" />
+          </div>
+          <div class="btn-group">
+            <button id="ob-back-2" class="btn btn-outline">Atrás</button>
+            <button id="ob-next-2" class="btn btn-accent">
+              Continuar
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 3 -->
+      <div class="ob-pane hidden" data-pane="3">
+        <div class="ob-header">
+          <div class="brand-mark">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div>
+            <h1>Credenciales de Operador</h1>
+            <p class="hint">Serán las que usarás para entrar al sistema.</p>
+          </div>
+        </div>
+        <div class="form-stack">
+          <div class="field">
+            <label>Usuario administrador</label>
+            <input id="ob-user" type="text" placeholder="admin" required />
+          </div>
+          <div class="field">
+            <label>Contraseña</label>
+            <input id="ob-pass" type="password" placeholder="Mín. 8 caracteres" required />
+          </div>
+          <div class="field">
+            <label>Repetir Contraseña</label>
+            <input id="ob-pass2" type="password" required />
+          </div>
+          <div class="ob-strength">
+            <div class="ob-strength-bar"><div id="ob-strength-fill"></div></div>
+            <ul class="ob-rules" id="ob-rules">
+              <li data-rule="len">Mínimo 8 caracteres</li>
+              <li data-rule="num">Contiene un número</li>
+              <li data-rule="let">Contiene una letra</li>
+              <li data-rule="spec">Contiene un carácter especial (!@#$...)</li>
+              <li data-rule="match">Las contraseñas coinciden</li>
+            </ul>
+          </div>
+          <div class="btn-group">
+            <button id="ob-back-3" class="btn btn-outline">Atrás</button>
+            <button id="ob-finish" class="btn btn-accent" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Finalizar Instalación
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="ob-loading" class="ob-loading hidden">
+        <div class="ob-spinner"></div>
+        <p id="ob-loading-text">Preparando...</p>
+      </div>
+      <div id="ob-success" class="ob-success hidden">
+        <div class="ob-check">✓</div>
+        <h2>¡Todo listo!</h2>
+        <p>Iniciando HERMEX...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== LOGIN ======================== -->
+  <section id="login-view" class="login-view hidden">
+    <div class="login-bg">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="orb orb-3"></span>
+    </div>
+    <div class="login-panel">
+      <div class="login-header">
+        <div class="brand-mark" id="login-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div class="login-titles">
+          <div class="login-sys-row">
+            <h1>HERMEX</h1>
+            <span class="badge-flat">v2.6</span>
+          </div>
+          <p id="login-company-name" class="login-company hidden"></p>
+        </div>
+      </div>
+      <form id="login-form" class="form-stack">
+        <div class="field">
+          <label for="login-user">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Operador
+          </label>
+          <input type="text" id="login-user" placeholder="Nombre de usuario" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="login-pass">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Clave de Acceso
+          </label>
+          <div class="input-with-action">
+            <input type="password" id="login-pass" placeholder="••••••••" required autocomplete="current-password" />
+            <button type="button" id="toggle-login-pass" class="input-icon-btn" title="Mostrar/Ocultar clave">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-accent btn-block">
+          Ingresar al Sistema
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+        <div class="login-meta">
+          <span id="login-db-indicator" class="status-tag status-local">Terminal Local</span>
+        </div>
+        <button type="button" id="btn-switch-system" class="btn btn-outline btn-block" style="margin-top: 0.65rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Conectar otro sistema
+        </button>
+        <p id="login-error" class="error"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ======================== APP ======================== -->
+  <div id="app-view" class="app-view hidden">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-mark sm" id="sidebar-logo">H</div>
+        <div class="brand-info">
+          <h1>HERMEX</h1>
+          <span class="rubro-tag">CORE SYSTEM</span>
+        </div>
+      </div>
+      <nav id="main-nav" class="nav">
+        <button data-module="dashboard" class="nav-item active">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Resumen</span>
+        </button>
+        <button data-module="inventory" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          <span>Catálogo</span>
+        </button>
+        <button data-module="movements" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <span>Movimientos</span>
+        </button>
+        <button data-module="settings" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Configuración</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <span class="dot"></span>
+          <span id="current-user">admin</span>
+        </div>
+        <button id="logout-btn" class="btn btn-outline btn-block">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Cerrar Sesión
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <div class="company-ribbon">
+        <div class="ribbon-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <strong id="ribbon-company-name">Empresa Sin Configurar</strong>
+          <span class="ribbon-sep">/</span>
+          <span id="ribbon-rubro" class="ribbon-badge">Ventas / General</span>
+        </div>
+        <div class="ribbon-right">
+          <span id="sheets-status" class="status-tag status-local">BD: Local</span>
+          <button id="btn-sync-now" class="btn btn-outline btn-xs hidden" title="Sincronizar con Sheets">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            Sync
+          </button>
+          <button id="btn-toggle-theme" class="btn btn-outline btn-xs" title="Cambiar modo claro/oscuro">
+            <svg id="icon-theme" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+          <button id="btn-logout-top" class="btn btn-outline btn-xs" title="Cerrar sesión">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <h2 id="module-title">Resumen</h2>
+            <p id="module-subtitle" class="subtitle">Estado general de existencias y flujo operativo</p>
+          </div>
+          <div id="topbar-module-actions"></div>
+        </header>
+
+        <section class="module" id="module-dashboard">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Referencias Activas</span>
+              <strong id="stat-products" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Unidades en Almacén</span>
+              <strong id="stat-stock" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card kpi-alert">
+              <span class="kpi-label">Alerta Stock Mínimo</span>
+              <strong id="stat-low" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card kpi-highlight">
+              <span class="kpi-label">Valorización Total</span>
+              <strong id="stat-value" class="kpi-value">$0.00</strong>
+            </div>
+          </div>
+          <div class="charts-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Stock por Categoría</h3>
+                <span class="hint">Distribución física</span>
+              </div>
+              <div id="chart-categories" class="chart-container"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Balance de Movimientos</h3>
+                <span class="hint">Entradas vs. Salidas acumuladas</span>
+              </div>
+              <div id="chart-movements" class="chart-container"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Actividad Reciente</h3>
+              <span class="hint">Últimas 6 operaciones</span>
+            </div>
+            <div id="recent-movements" class="flat-list"></div>
+          </div>
+        </section>
+
+        <section class="module hidden" id="module-inventory">
+          <div class="toolbar">
+            <div class="search-box">
+              <input id="search-product" type="search" placeholder="Buscar, escanear o escribir código..." autocomplete="off" />
+            </div>
+            <select id="filter-category">
+              <option value="">Todas las categorías</option>
+            </select>
+            <button id="btn-new-product" class="btn btn-accent">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Registrar Ítem
+            </button>
+          </div>
+          <div class="panel no-pad">
+            <div class="table-wrap">
+              <table class="table" id="products-table">
+                <thead>
+                  <tr>
+                    <th id="th-sku">Código / SKU</th>
+                    <th>Descripción</th>
+                    <th>Categoría</th>
+                    <th>Existencia</th>
+                    <th>Mínimo</th>
+                    <th>Precio Unit.</th>
+                    <th class="text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="module hidden" id="module-movements">
+          <div class="toolbar">
+            <div class="search-box">
+              <input id="search-movements" type="search" placeholder="Filtrar historial por producto, código o nota..." />
+            </div>
+            <button id="btn-open-mov-modal" class="btn btn-accent">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              Registrar Operación
+            </button>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Historial de Kardex</h3>
+              <span id="mov-count-badge" class="badge-flat">0 registros</span>
+            </div>
+            <div id="movements-list" class="flat-list"></div>
+          </div>
+        </section>
+
+        <section class="module hidden" id="module-settings">
+          <div class="tabs-bar" id="settings-tabs">
+            <button class="tab-btn active" data-tab="tab-business">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              Empresa y Categorías
+            </button>
+            <button class="tab-btn" data-tab="tab-theme">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+              Colores (60/30/10)
+            </button>
+            <button class="tab-btn" data-tab="tab-database">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+              Google Sheets
+            </button>
+            <button class="tab-btn" data-tab="tab-security">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Seguridad y Respaldo
+            </button>
+          </div>
+
+          <div class="tab-pane" id="tab-business">
+            <div class="settings-grid">
+              <div class="panel">
+                <div class="panel-header"><h3>Datos del Negocio</h3></div>
+                <div class="form-stack">
+                  <div class="field">
+                    <label>Nombre Comercial</label>
+                    <input id="cfg-company" type="text" placeholder="Ej. Abasto La Esquina" />
+                  </div>
+                  <div class="field">
+                    <label>Plantilla de Rubro</label>
+                    <select id="cfg-preset">
+                      <option value="general">Comercio / Ventas General</option>
+                      <option value="abasto">Abasto / Minimarket / Víveres</option>
+                      <option value="fibra">Empresa de Fibra Óptica / ISP</option>
+                      <option value="tecnologia">Tienda de Tecnología / Hardware</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Logo de la Empresa</label>
+                    <div class="logo-upload-row">
+                      <div class="logo-preview" id="cfg-logo-preview">H</div>
+                      <input id="cfg-logo-file" type="file" accept="image/*" />
+                      <button id="btn-remove-logo" class="btn btn-outline btn-sm" type="button">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/></svg>
+                        Quitar
+                      </button>
+                    </div>
+                  </div>
+                  <button id="btn-save-company" class="btn btn-primary">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                    Guardar Perfil
+                  </button>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-header">
+                  <h3>Categorías del Negocio</h3>
+                  <span id="cat-count-label" class="badge-flat">0 categorías</span>
+                </div>
+                <p class="hint mb-1">Define las categorías disponibles para clasificar el inventario.</p>
+                <div class="inline-add-row mb-1">
+                  <input id="new-category-input" type="text" placeholder="Nueva categoría..." />
+                  <button type="button" id="btn-add-category" class="btn btn-accent">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Agregar
+                  </button>
+                </div>
+                <div id="settings-categories-list" class="tags-cloud"></div>
+              </div>
+            </div>
+            <div class="panel" style="margin-top: 1.25rem;">
+              <div class="panel-header"><h3>Vista de la Aplicación</h3></div>
+              <p class="hint mb-1">Estás en la versión de escritorio. Puedes forzar la vista móvil si quieres probarla.</p>
+              <div class="btn-group">
+                <button id="btn-goto-mobile" class="btn btn-outline">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                  Ir a versión móvil
+                </button>
+                <button id="btn-reset-view" class="btn btn-outline">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                  Restablecer auto-detección
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane hidden" id="tab-theme">
+            <div class="panel max-w-600">
+              <div class="panel-header"><h3>Paleta Plana (Regla 60 / 30 / 10)</h3></div>
+              <div class="color-picker-grid">
+                <div class="color-item">
+                  <label>60% Dominante</label>
+                  <input id="cfg-color-primary" type="color" />
+                  <code id="hex-primary">#8e7fe3</code>
+                </div>
+                <div class="color-item">
+                  <label>30% Estructura</label>
+                  <input id="cfg-color-secondary" type="color" />
+                  <code id="hex-secondary">#1e1830</code>
+                </div>
+                <div class="color-item">
+                  <label>10% Acento</label>
+                  <input id="cfg-color-accent" type="color" />
+                  <code id="hex-accent">#c6ff24</code>
+                </div>
+              </div>
+              <div class="btn-group">
+                <button id="btn-apply-theme" class="btn btn-accent">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  Aplicar Paleta
+                </button>
+                <button id="btn-reset-theme" class="btn btn-outline">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                  Restablecer HERMEX
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane hidden" id="tab-database">
+            <div class="panel max-w-700">
+              <div class="panel-header">
+                <h3>Conexión con Google Sheets</h3>
+                <span id="sheets-test-result" class="status-tag">Sin verificar</span>
+              </div>
+              <p class="hint mb-1">Por seguridad, para cambiar la URL o el token deberás ingresar tu contraseña actual.</p>
+              <div class="form-stack mb-1">
+                <div class="field">
+                  <label>URL del Web App (Apps Script)</label>
+                  <input id="cfg-sheets-url" type="url" readonly />
+                </div>
+                <div class="field">
+                  <label>Token de Seguridad</label>
+                  <input id="cfg-sheets-token" type="text" readonly />
+                </div>
+              </div>
+              <div class="btn-group">
+                <button id="btn-edit-sheets" class="btn btn-primary">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  Editar Conexión
+                </button>
+                <button id="btn-test-sheets" class="btn btn-outline">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  Probar Conexión
+                </button>
+                <button id="btn-pull-sheets" class="btn btn-outline">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Descargar desde Sheets
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane hidden" id="tab-security">
+            <div class="settings-grid">
+              <div class="panel">
+                <div class="panel-header"><h3>Credenciales de Operador</h3></div>
+                <p class="hint mb-1">Deberás ingresar tu contraseña actual para cambiarla.</p>
+                <div class="form-stack">
+                  <div class="field">
+                    <label>Usuario Administrador</label>
+                    <input id="cfg-new-user" type="text" />
+                  </div>
+                  <div class="field">
+                    <label>Contraseña Actual</label>
+                    <input id="cfg-current-pass" type="password" placeholder="••••••••" />
+                  </div>
+                  <div class="field">
+                    <label>Nueva Contraseña</label>
+                    <input id="cfg-new-pass" type="password" placeholder="Mín. 8 caracteres" />
+                  </div>
+                  <div class="field">
+                    <label>Repetir Nueva Contraseña</label>
+                    <input id="cfg-new-pass2" type="password" />
+                  </div>
+                  <button id="btn-save-creds" class="btn btn-primary">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    Actualizar Credenciales
+                  </button>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-header"><h3>Respaldo JSON</h3></div>
+                <p class="hint mb-1">Los datos viven en Google Sheets. Exporta una copia local de seguridad cuando quieras.</p>
+                <div class="btn-group">
+                  <button id="btn-export" class="btn btn-outline">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Exportar JSON
+                  </button>
+                  <button id="btn-import" class="btn btn-outline">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Importar JSON
+                  </button>
+                  <input id="file-import" type="file" accept=".json" hidden />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL PRODUCTO -->
+  <div id="modal-product" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="modal-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          </div>
+          <div>
+            <h3 id="modal-product-title">Nuevo Ítem</h3>
+            <span class="hint">Ficha técnica de inventario</span>
+          </div>
+        </div>
+        <button type="button" class="btn-close" id="btn-cancel-product">&times;</button>
+      </div>
+      <form id="form-product" class="form-stack">
+        <input type="hidden" id="prod-id" />
+        <div class="code-mode-box">
+          <div class="code-mode-header">
+            <label id="lbl-prod-sku" class="field-inline-label">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14"/><path d="M8 5v14"/><path d="M12 5v14"/><path d="M17 5v14"/><path d="M21 5v14"/></svg>
+              Código / SKU
+            </label>
+            <div class="code-mode-pills">
+              <button type="button" class="mini-pill active" id="mode-scan-btn">Escáner / Manual</button>
+              <button type="button" class="mini-pill" id="mode-auto-btn">Sin Código (Auto)</button>
+            </div>
+          </div>
+          <div class="scanner-input-row">
+            <input id="prod-sku" placeholder="Escanea o escribe el código..." required />
+            <button type="button" id="btn-focus-scanner" class="btn btn-outline btn-sm">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+              Escanear
+            </button>
+          </div>
+          <span id="scanner-status-hint" class="hint">Modo lector activo: apunta el escáner y dispara.</span>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label>Nombre / Descripción</label>
+            <input id="prod-name" placeholder="Ej. Router Doble Banda AC1200" required />
+          </div>
+          <div class="field">
+            <label>Categoría</label>
+            <select id="prod-category"></select>
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="field">
+            <label>Stock Inicial</label>
+            <input id="prod-stock" type="number" min="0" value="0" required />
+          </div>
+          <div class="field">
+            <label>Stock Mínimo</label>
+            <input id="prod-min" type="number" min="0" value="5" required />
+          </div>
+          <div class="field">
+            <label>Precio ($)</label>
+            <input id="prod-price" type="number" min="0" step="0.01" value="0.00" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="btn-cancel-product-2">Cancelar</button>
+          <button type="submit" class="btn btn-accent">Guardar Ítem</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL MOVIMIENTO -->
+  <div id="modal-movement" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="modal-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          </div>
+          <div>
+            <h3>Registrar Operación</h3>
+            <span class="hint">Entrada o salida de mercancía</span>
+          </div>
+        </div>
+        <button type="button" class="btn-close" id="btn-close-mov-modal">&times;</button>
+      </div>
+      <form id="form-movement" class="form-stack">
+        <div class="field">
+          <label>Escanear o Buscar por Código</label>
+          <input id="mov-scan-code" type="text" placeholder="Pistolea el código de barras aquí..." autocomplete="off" />
+        </div>
+        <div class="field autocomplete-wrap">
+          <label>Producto (Escribe nombre o elige de la lista)</label>
+          <input id="mov-product-search" type="text" placeholder="Buscar producto por nombre o SKU..." autocomplete="off" required />
+          <input type="hidden" id="mov-product-id" />
+          <div id="mov-autocomplete-list" class="autocomplete-dropdown hidden"></div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label>Tipo de Movimiento</label>
+            <select id="mov-type">
+              <option value="in">ENTRADA (+ Sumar Stock)</option>
+              <option value="out">SALIDA (− Restar Stock)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Cantidad</label>
+            <input id="mov-qty" type="number" min="1" value="1" required />
+          </div>
+        </div>
+        <div class="field">
+          <label>Referencia / Motivo (Opcional)</label>
+          <input id="mov-note" type="text" placeholder="Ej. Compra proveedor, Venta #042..." />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="btn-cancel-mov-modal">Cancelar</button>
+          <button type="submit" class="btn btn-accent">Procesar Operación</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMAR CONTRASEÑA -->
+  <div id="modal-confirm-pass" class="modal hidden">
+    <div class="modal-box" style="max-width: 400px;">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="modal-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div>
+            <h3>Confirmar Contraseña</h3>
+            <span class="hint">Para editar la conexión de BD</span>
+          </div>
+        </div>
+        <button type="button" class="btn-close" id="btn-close-confirm-pass">&times;</button>
+      </div>
+      <form id="form-confirm-pass" class="form-stack">
+        <div class="field">
+          <label>Contraseña actual</label>
+          <input id="confirm-pass-input" type="password" required />
+        </div>
+        <p id="confirm-pass-error" class="error"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="btn-cancel-confirm-pass">Cancelar</button>
+          <button type="submit" class="btn btn-accent">Confirmar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR SHEETS -->
+  <div id="modal-edit-sheets" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="modal-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          </div>
+          <div>
+            <h3>Editar Conexión</h3>
+            <span class="hint">Google Sheets / Apps Script</span>
+          </div>
+        </div>
+        <button type="button" class="btn-close" id="btn-close-edit-sheets">&times;</button>
+      </div>
+      <form id="form-edit-sheets" class="form-stack">
+        <div class="field">
+          <label>URL del Web App</label>
+          <input id="edit-sheets-url" type="url" required />
+        </div>
+        <div class="field">
+          <label>Token (opcional)</label>
+          <input id="edit-sheets-token" type="text" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="btn-cancel-edit-sheets">Cancelar</button>
+          <button type="submit" class="btn btn-accent">Guardar y Probar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CONECTAR OTRO SISTEMA -->
+  <div id="modal-switch-system" class="modal hidden">
+    <div class="modal-box" style="max-width: 480px;">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="modal-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </div>
+          <div>
+            <h3>Conectar otro sistema</h3>
+            <span class="hint">Cambia a otro Google Sheet. El Sheet actual no se modifica.</span>
+          </div>
+        </div>
+        <button type="button" class="btn-close" id="btn-close-switch">&times;</button>
+      </div>
+      <form id="form-switch-system" class="form-stack">
+        <div class="field">
+          <label>URL del Web App</label>
+          <input id="switch-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" required />
+        </div>
+        <div class="field">
+          <label>Token de seguridad</label>
+          <input id="switch-token" type="text" placeholder="Clave del script" />
+        </div>
+        <div id="switch-status" class="ob-status"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="btn-cancel-switch">Cancelar</button>
+          <button type="button" class="btn btn-outline" id="btn-test-switch">Verificar</button>
+          <button type="submit" class="btn btn-accent" id="btn-confirm-switch" disabled>Conectar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/sheets.js"></script>
+  <script src="js/inventory.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/onboarding.js"></script>
+  <script src="js/app.js"></script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
