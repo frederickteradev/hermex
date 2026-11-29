@@ -303,40 +303,49 @@
       }
     });
   
-    /* ---------- ARRANQUE REAL ---------- */
+    /* ---------- ARRANQUE REAL (CON TRY/CATCH) ---------- */
     function boot() {
-      const db = Storage.get();
-      const isInstalled = db.installed === true;
-      const isLoggedIn = Auth.isLoggedIn();
+      try {
+        const db = Storage.get();
+        const isInstalled = db.installed === true;
+        const isLoggedIn = Auth.isLoggedIn();
   
-      console.log('[Mobile] installed:', isInstalled, '| logged:', isLoggedIn);
+        console.log('[Mobile] installed:', isInstalled, '| logged:', isLoggedIn);
   
-      if (!isInstalled) {
-        // PRIMERA VEZ → Onboarding con modal elegir ruta
-        showOnboarding();
-      } else if (isLoggedIn) {
-        // YA INSTALADO Y LOGUEADO → App
-        showApp();
-      } else {
-        // INSTALADO PERO NO LOGUEADO → Login
-        showLogin();
+        if (!isInstalled) {
+          showOnboarding();
+        } else if (isLoggedIn) {
+          showApp();
+        } else {
+          showLogin();
+        }
+      } catch (e) {
+        // Si algo falla, forzamos onboarding para no quedar en negro
+        console.error('[Mobile boot] ERROR:', e);
+        try { showOnboarding(); } catch (e2) {
+          console.error('[Mobile boot fallback]', e2);
+          // Último recurso: quitar hidden directo
+          if (elOnboarding) elOnboarding.classList.remove('hidden');
+        }
       }
-  
-      // Después de 2.4s ocultar splash (deja ver la animación)
-      setTimeout(hideSplash, 2400);
   
       // Deep links
-      const params = new URLSearchParams(location.search);
-      const action = params.get('action');
-      if (action === 'scan' && isLoggedIn) {
-        setTimeout(() => scanFromNavbar(), 500);
-      } else if (action === 'movements' && isLoggedIn) {
-        setTimeout(() => MobileNav.setScreen('movements'), 400);
-      }
+      try {
+        const params = new URLSearchParams(location.search);
+        const action = params.get('action');
+        if (action === 'scan' && Auth.isLoggedIn()) {
+          setTimeout(() => scanFromNavbar(), 500);
+        } else if (action === 'movements' && Auth.isLoggedIn()) {
+          setTimeout(() => MobileNav.setScreen('movements'), 400);
+        }
+      } catch (e) { console.warn('[Deep links]', e); }
     }
   
     // Ejecutar arranque
     boot();
+  
+    // Ocultar splash DESPUÉS de mostrar la vista
+    setTimeout(hideSplash, 2400);
   
     window.addEventListener('online', updateConnectionUI);
     window.addEventListener('offline', updateConnectionUI);
