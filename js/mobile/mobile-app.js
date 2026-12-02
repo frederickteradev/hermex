@@ -14,9 +14,7 @@
     try {
       Theme.apply();
       Theme.applyMode(Storage.get().config.mode || 'dark');
-    } catch (e) {
-      console.warn('[Mobile] Theme:', e);
-    }
+    } catch (e) { console.warn('[Mobile] Theme:', e); }
   
     /* ---------- CONEXIÓN UI ---------- */
     function updateConnectionUI() {
@@ -39,7 +37,7 @@
     }
   
     function showOnboarding() {
-      console.log('[Mobile] Mostrando onboarding');
+      console.log('[Mobile] → Onboarding');
       hideAllViews();
       if (elOnboarding) elOnboarding.classList.remove('hidden');
       try {
@@ -50,7 +48,7 @@
     }
   
     function showLogin() {
-      console.log('[Mobile] Mostrando login');
+      console.log('[Mobile] → Login');
       hideAllViews();
       if (elLogin) elLogin.classList.remove('hidden');
       try {
@@ -61,7 +59,7 @@
     }
   
     function showApp() {
-      console.log('[Mobile] Mostrando app');
+      console.log('[Mobile] → App');
       hideAllViews();
       if (elApp) elApp.classList.remove('hidden');
       try {
@@ -72,7 +70,7 @@
       updateConnectionUI();
     }
   
-    /* ---------- OCULTAR SPLASH ---------- */
+    /* ---------- SPLASH ---------- */
     function hideSplash() {
       if (!elSplash) return;
       elSplash.classList.add('hide');
@@ -84,10 +82,7 @@
       MobileScanner.open({
         onResult: (code) => {
           const input = $('#m-search-product');
-          if (input) {
-            input.value = code;
-            MobileScreens.renderInventory();
-          }
+          if (input) { input.value = code; MobileScreens.renderInventory(); }
           MobileNav.setScreen('inventory');
           MobileModal.toast('Código: ' + code);
         }
@@ -126,7 +121,6 @@
         onResult: (code) => {
           const products = Inventory.all();
           const found = products.find((p) => p.sku.toLowerCase() === code.toLowerCase());
-  
           if (found) {
             MobileScreens.openMovementModal();
             MobileScreens.setVal('#m-mov-product-id', found.id);
@@ -154,9 +148,7 @@
         if (name === 'movements') MobileScreens.renderMovements();
         if (name === 'settings')  MobileScreens.renderSettings();
       });
-    } catch (e) {
-      console.error('[MobileNav.init]', e);
-    }
+    } catch (e) { console.error('[MobileNav.init]', e); }
   
     /* ---------- SCREENS ---------- */
     try {
@@ -165,11 +157,9 @@
         onScanForProduct: scanForProduct,
         onScanForMovement: scanForMovement
       });
-    } catch (e) {
-      console.error('[MobileScreens.init]', e);
-    }
+    } catch (e) { console.error('[MobileScreens.init]', e); }
   
-    /* ---------- HEADER: THEME / LOGOUT ---------- */
+    /* ---------- HEADER ---------- */
     $('#m-theme-toggle')?.addEventListener('click', () => {
       const mode = Theme.toggleMode();
       MobileModal.toast(mode === 'light' ? 'Modo claro' : 'Modo oscuro');
@@ -199,27 +189,21 @@
       MobileModal.show('m-modal-switch');
     }
   
-    function closeSwitchModal() {
-      MobileModal.hide('m-modal-switch');
-    }
+    function closeSwitchModal() { MobileModal.hide('m-modal-switch'); }
   
     async function testSwitchConnection() {
       const url = switchUrl.value.trim();
       const token = switchToken.value.trim();
-  
       if (!url) {
         switchStatus.className = 'm-status-box err';
         switchStatus.textContent = 'Ingresa la URL del Web App';
         btnConfirmSwitch.disabled = true;
         return;
       }
-  
       switchStatus.className = 'm-status-box loading';
       switchStatus.textContent = 'Verificando conexión...';
       btnConfirmSwitch.disabled = true;
-  
       const res = await Sheets.ping(url, token);
-  
       if (res.ok) {
         switchStatus.className = 'm-status-box ok';
         switchStatus.textContent = '✓ Conexión exitosa';
@@ -234,29 +218,23 @@
     async function connectNewSheet() {
       const url = switchUrl.value.trim();
       const token = switchToken.value.trim();
-  
       if (!url) {
         switchStatus.className = 'm-status-box err';
         switchStatus.textContent = 'URL vacía';
         return;
       }
-  
       switchStatus.className = 'm-status-box loading';
       switchStatus.textContent = 'Conectando...';
       btnConfirmSwitch.disabled = true;
-  
       const res = await Auth.connectSheet(url, token);
-  
       if (!res.ok) {
         switchStatus.className = 'm-status-box err';
         switchStatus.textContent = '✗ ' + res.error;
         btnConfirmSwitch.disabled = false;
         return;
       }
-  
       switchStatus.className = 'm-status-box ok';
       switchStatus.textContent = '✓ Conectado. Inicia sesión con el usuario del nuevo sistema.';
-  
       setTimeout(() => {
         closeSwitchModal();
         showLogin();
@@ -275,7 +253,7 @@
   
     document.addEventListener('hermex:open-switch', () => openSwitchModal());
   
-    /* ---------- ONBOARDING/INSTALL EVENTS ---------- */
+    /* ---------- EVENTOS ---------- */
     window.addEventListener('hermex:installed', () => {
       try {
         Theme.apply();
@@ -284,11 +262,10 @@
       showLogin();
     });
   
-    /* ---------- SHEETS: editar/probar/pull ---------- */
     $('#m-edit-sheets')?.addEventListener('click', openSwitchModal);
   
     $('#m-test-sheets')?.addEventListener('click', async () => {
-      const res = await Settings.testSheets();
+      await Settings.testSheets();
       updateConnectionUI();
       MobileScreens.renderSettings();
     });
@@ -298,53 +275,64 @@
         await Sheets.pullAll();
         MobileScreens.refreshAll();
         MobileModal.toast('Datos descargados de Sheets');
-      } catch (e) {
-        MobileModal.toast(e.message, true);
-      }
+      } catch (e) { MobileModal.toast(e.message, true); }
     });
   
-    /* ---------- ARRANQUE REAL (CON TRY/CATCH) ---------- */
+    /* ============================================================
+       ARRANQUE: igual que en PC
+       ============================================================ */
     function boot() {
+      console.log('[Mobile] boot() iniciado');
+  
+      let isInstalled = false;
+      let isLoggedIn = false;
+  
       try {
         const db = Storage.get();
-        const isInstalled = db.installed === true;
-        const isLoggedIn = Auth.isLoggedIn();
-  
-        console.log('[Mobile] installed:', isInstalled, '| logged:', isLoggedIn);
-  
-        if (!isInstalled) {
-          showOnboarding();
-        } else if (isLoggedIn) {
-          showApp();
-        } else {
-          showLogin();
-        }
+        isInstalled = db.installed === true;
+        console.log('[Mobile] Storage OK. installed =', isInstalled);
       } catch (e) {
-        // Si algo falla, forzamos onboarding para no quedar en negro
-        console.error('[Mobile boot] ERROR:', e);
-        try { showOnboarding(); } catch (e2) {
-          console.error('[Mobile boot fallback]', e2);
-          // Último recurso: quitar hidden directo
-          if (elOnboarding) elOnboarding.classList.remove('hidden');
-        }
+        console.error('[Mobile] Storage.get() falló:', e);
+      }
+  
+      try {
+        isLoggedIn = Auth.isLoggedIn();
+        console.log('[Mobile] Auth OK. logged =', isLoggedIn);
+      } catch (e) {
+        console.error('[Mobile] Auth.isLoggedIn() falló:', e);
+      }
+  
+      // Decidir vista (igual que PC)
+      if (!isInstalled) {
+        console.log('[Mobile] → No instalado, mostrando ONBOARDING');
+        showOnboarding();
+      } else if (isLoggedIn) {
+        console.log('[Mobile] → Instalado y logueado, mostrando APP');
+        showApp();
+      } else {
+        console.log('[Mobile] → Instalado pero no logueado, mostrando LOGIN');
+        showLogin();
       }
   
       // Deep links
       try {
         const params = new URLSearchParams(location.search);
         const action = params.get('action');
-        if (action === 'scan' && Auth.isLoggedIn()) {
-          setTimeout(() => scanFromNavbar(), 500);
-        } else if (action === 'movements' && Auth.isLoggedIn()) {
-          setTimeout(() => MobileNav.setScreen('movements'), 400);
-        }
+        if (action === 'scan' && isLoggedIn) setTimeout(() => scanFromNavbar(), 500);
+        else if (action === 'movements' && isLoggedIn) setTimeout(() => MobileNav.setScreen('movements'), 400);
       } catch (e) { console.warn('[Deep links]', e); }
     }
   
-    // Ejecutar arranque
-    boot();
+    // Ejecutar boot Y DESPUÉS ocultar splash
+    try {
+      boot();
+    } catch (e) {
+      console.error('[Mobile] boot() crasheó:', e);
+      // Fallback: mostrar onboarding igual
+      showOnboarding();
+    }
   
-    // Ocultar splash DESPUÉS de mostrar la vista
+    // Ocultar splash después de que la vista se muestre
     setTimeout(hideSplash, 2400);
   
     window.addEventListener('online', updateConnectionUI);

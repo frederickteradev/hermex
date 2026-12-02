@@ -6,6 +6,7 @@
     const $$ = (s) => document.querySelectorAll(s);
   
     let currentPane = 'choose';
+    let initialized = false;
   
     function showPane(name) {
       currentPane = name;
@@ -19,7 +20,6 @@
       const pass2 = $('#m-ob-pass2')?.value || '';
       const r = Auth.validatePassword(pass);
       const match = pass && pass === pass2;
-  
       const fill = $('#m-strength-fill');
       const score = [r.len, r.num, r.let, r.spec, match].filter(Boolean).length;
   
@@ -54,8 +54,8 @@
       if (pass !== pass2) return MobileModal.toast('Contraseñas no coinciden', true);
   
       const presetCfg = (window.HERMEX && HERMEX.presets && HERMEX.presets[preset]) || HERMEX.presets.general;
-  
       const db = Storage.get();
+  
       Storage.update({
         installed: true,
         config: {
@@ -110,15 +110,9 @@
       }
   
       const db = Storage.get();
-      const cfg = {
-        ...db.config,
-        ...(remote.config || {}),
-        sheets: { url, token }
-      };
-  
       Storage.update({
         installed: true,
-        config: cfg,
+        config: { ...db.config, ...(remote.config || {}), sheets: { url, token } },
         credentials: remote.credentials || db.credentials,
         categories: remote.categories || db.categories,
         products: remote.products || [],
@@ -137,10 +131,13 @@
     }
   
     function init() {
-      // Siempre mostrar la pantalla de elegir ruta al iniciar
+      // Siempre mostrar la pantalla de elegir ruta
       showPane('choose');
   
-      // Navegación entre pantallas
+      // Evitar duplicar listeners
+      if (initialized) return;
+      initialized = true;
+  
       $$('[data-ob-path]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const path = btn.dataset.obPath;
@@ -152,11 +149,9 @@
         btn.addEventListener('click', () => showPane('choose'));
       });
   
-      // Strength meter
       $('#m-ob-pass')?.addEventListener('input', checkStrength);
       $('#m-ob-pass2')?.addEventListener('input', checkStrength);
   
-      // Acciones
       $('#m-ob-create')?.addEventListener('click', createNewSystem);
       $('#m-ob-connect')?.addEventListener('click', connectExisting);
     }

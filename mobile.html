@@ -707,15 +707,16 @@
   <script src="js/mobile/mobile-app.js"></script>
 
   <script>
-    /* ============ SPLASH ============ */
+    /* ============ FALLBACK SPLASH (solo si mobile-app.js falla) ============ */
     window.addEventListener('DOMContentLoaded', () => {
       setTimeout(() => {
         const splash = document.getElementById('hermex-splash');
-        if (splash) {
+        if (splash && !splash.classList.contains('hide')) {
+          console.warn('[Splash] Fallback activado');
           splash.classList.add('hide');
           setTimeout(() => splash.style.display = 'none', 700);
         }
-      }, 2800);
+      }, 5000);
     });
 
     /* ============ SERVICE WORKER ============ */
