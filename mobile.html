@@ -65,8 +65,8 @@
 
   <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js" defer></script>
 
-  <!-- ESTILOS: splash + botón instalar + VISIBILIDAD FORZADA -->
   <style>
+    /* ===== SPLASH ===== */
     #hermex-splash {
       position: fixed; inset: 0; background: #1e1830;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -142,25 +142,27 @@
     #m-install-banner.show { display: flex; }
 
     /* ============================================================
-       FORZAR VISIBILIDAD: el onboarding se ve por defecto
+       VISIBILIDAD: controlada SOLO por clases del body
+       Sin !important en las vistas individuales
        ============================================================ */
-    #m-onboarding { display: flex !important; }
-    #m-login { display: none !important; }
-    #m-app { display: none !important; }
+    .m-view {
+      display: none;
+    }
 
-    /* Si el body tiene la clase .show-login, mostrar login */
-    body.show-login #m-onboarding { display: none !important; }
-    body.show-login #m-login { display: flex !important; }
-    body.show-login #m-app { display: none !important; }
+    body:not(.show-login):not(.show-app) #m-onboarding {
+      display: flex !important;
+    }
 
-    /* Si el body tiene la clase .show-app, mostrar app */
-    body.show-app #m-onboarding { display: none !important; }
-    body.show-app #m-login { display: none !important; }
-    body.show-app #m-app { display: flex !important; }
+    body.show-login #m-login {
+      display: flex !important;
+    }
+
+    body.show-app #m-app {
+      display: flex !important;
+    }
 
     /* Ocultar todo mientras el splash esté visible */
-    body.splash-active #m-onboarding,
-    body.splash-active #m-login,
+    body.splash-active .m-view,
     body.splash-active #m-app {
       display: none !important;
     }
@@ -168,7 +170,7 @@
 </head>
 <body class="m-body splash-active">
 
-  <!-- SPLASH ANIMADO -->
+  <!-- SPLASH -->
   <div id="hermex-splash">
     <div class="hs-logo">H</div>
     <h1 class="hs-title">HERMEX</h1>
@@ -550,7 +552,7 @@
     </nav>
   </div>
 
-  <!-- ESCÁNER FULLSCREEN -->
+  <!-- ESCÁNER -->
   <div id="m-scanner" class="m-scanner hidden">
     <video id="m-scanner-video" class="m-scanner-video" playsinline muted></video>
     <div class="m-scanner-overlay">
@@ -704,7 +706,7 @@
   <script src="js/dashboard.js"></script>
   <script src="js/settings.js"></script>
 
-  <!-- SCRIPTS MÓVILES -->
+  <!-- SCRIPTS MÓVILES (sin mobile-app.js, su lógica está inline abajo) -->
   <script src="js/mobile/mobile-scanner.js"></script>
   <script src="js/mobile/mobile-modal.js"></script>
   <script src="js/mobile/mobile-nav.js"></script>
@@ -713,7 +715,7 @@
   <script src="js/mobile/mobile-login.js"></script>
 
   <!-- ============================================================
-       ARRANQUE — Decide qué vista mostrar
+       ARRANQUE INLINE — Toda la lógica aquí, sin mobile-app.js
        ============================================================ -->
   <script>
     (function () {
@@ -738,59 +740,19 @@
         }
       }
 
-      function boot() {
-        log('Boot iniciado');
-
-        // Quitar splash-active a los 2.4s y mostrar la vista correcta
-        setTimeout(function () {
-          const body = document.body;
-
-          // Tema
-          try {
-            if (window.Theme) {
-              Theme.apply();
-              Theme.applyMode(Storage.get().config.mode || 'dark');
-            }
-          } catch (e) {}
-
-          // Decidir vista
-          let isInstalled = false;
-          let isLoggedIn = false;
-
-          try {
-            const db = Storage.get();
-            isInstalled = db.installed === true;
-            log('installed =', isInstalled);
-          } catch (e) { console.error('[Storage]', e); }
-
-          try {
-            isLoggedIn = Auth.isLoggedIn();
-            log('logged =', isLoggedIn);
-          } catch (e) { console.error('[Auth]', e); }
-
-          if (!isInstalled) {
-            showView('onboarding');
-            try { if (window.MobileOnboarding) MobileOnboarding.init(); } catch (e) {}
-          } else if (isLoggedIn) {
-            showView('app');
-            try { if (window.MobileScreens) MobileScreens.refreshAll(); } catch (e) {}
-          } else {
-            showView('login');
-            try {
-              if (window.MobileLogin) MobileLogin.init(function () {
-                showView('app');
-                try { if (window.MobileScreens) MobileScreens.refreshAll(); } catch (e) {}
-              });
-            } catch (e) {}
+      function updateConnUI() {
+        try {
+          const status = Sheets.getStatus();
+          const dot = document.querySelector('#m-conn-dot');
+          const label = document.querySelector('#m-conn-label');
+          if (dot && label) {
+            dot.classList.toggle('online', status.key === 'online');
+            label.textContent = status.key === 'online' ? 'Conectado' : 'Local';
           }
-
-          // Quitar splash-active → las vistas se hacen visibles
-          body.classList.remove('splash-active');
-          setTimeout(hideSplash, 200);
-        }, 2200);
+        } catch (e) {}
       }
 
-      // Inicializar subsistemas móviles
+      // Inicializar subsistemas
       function initSubsystems() {
         try {
           if (window.MobileNav) {
@@ -864,7 +826,7 @@
           }
         } catch (e) { console.error('[Screens.init]', e); }
 
-        // Header: tema / logout
+        // Header
         document.querySelector('#m-theme-toggle')?.addEventListener('click', function () {
           const mode = Theme.toggleMode();
           MobileModal.toast(mode === 'light' ? 'Modo claro' : 'Modo oscuro');
@@ -883,7 +845,7 @@
           });
         });
 
-        // Evento de instalación
+        // Evento instalación
         window.addEventListener('hermex:installed', function () {
           log('hermex:installed');
           showView('login');
@@ -896,6 +858,55 @@
         });
       }
 
+      // Arranque
+      function boot() {
+        log('Boot iniciado');
+
+        setTimeout(function () {
+          // Tema
+          try {
+            if (window.Theme) {
+              Theme.apply();
+              Theme.applyMode(Storage.get().config.mode || 'dark');
+            }
+          } catch (e) {}
+
+          let isInstalled = false;
+          let isLoggedIn = false;
+
+          try {
+            const db = Storage.get();
+            isInstalled = db.installed === true;
+            log('installed =', isInstalled);
+          } catch (e) { console.error('[Storage]', e); }
+
+          try {
+            isLoggedIn = Auth.isLoggedIn();
+            log('logged =', isLoggedIn);
+          } catch (e) { console.error('[Auth]', e); }
+
+          if (!isInstalled) {
+            showView('onboarding');
+            try { if (window.MobileOnboarding) MobileOnboarding.init(); } catch (e) {}
+          } else if (isLoggedIn) {
+            showView('app');
+            try { if (window.MobileScreens) MobileScreens.refreshAll(); } catch (e) {}
+            updateConnUI();
+          } else {
+            showView('login');
+            try {
+              if (window.MobileLogin) MobileLogin.init(function () {
+                showView('app');
+                try { if (window.MobileScreens) MobileScreens.refreshAll(); } catch (e) {}
+                updateConnUI();
+              });
+            } catch (e) {}
+          }
+
+          setTimeout(hideSplash, 200);
+        }, 2200);
+      }
+
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', function () {
           initSubsystems();
@@ -906,11 +917,11 @@
         boot();
       }
 
-      // Fallback: si a los 6s el splash sigue visible, forzar quitar todo
+      // Fallback
       setTimeout(function () {
         const splash = document.getElementById('hermex-splash');
         if (splash && !splash.classList.contains('hide')) {
-          console.warn('[HERMEX] Fallback de splash');
+          console.warn('[HERMEX] Fallback splash');
           document.body.classList.remove('splash-active');
           splash.classList.add('hide');
           setTimeout(function () { splash.style.display = 'none'; }, 700);
