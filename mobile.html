@@ -687,7 +687,7 @@
 
   <div id="m-toast" class="m-toast hidden"></div>
 
-  <!-- SCRIPTS -->
+  <!-- SCRIPTS COMPARTIDOS -->
   <script src="js/config.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/theme.js"></script>
@@ -698,73 +698,293 @@
   <script src="js/dashboard.js"></script>
   <script src="js/settings.js"></script>
 
+  <!-- SCRIPTS MÓVILES -->
   <script src="js/mobile/mobile-scanner.js"></script>
   <script src="js/mobile/mobile-modal.js"></script>
   <script src="js/mobile/mobile-nav.js"></script>
   <script src="js/mobile/mobile-screens.js"></script>
   <script src="js/mobile/mobile-onboarding.js"></script>
   <script src="js/mobile/mobile-login.js"></script>
-  <script src="js/mobile/mobile-app.js"></script>
 
+  <!-- ============================================================
+       ARRANQUE AUTÓNOMO — Se ejecuta directamente en mobile.html
+       Decide qué pantalla mostrar sin depender de mobile-app.js
+       ============================================================ -->
   <script>
-    /* ============ FALLBACK SPLASH (solo si mobile-app.js falla) ============ */
-    window.addEventListener('DOMContentLoaded', () => {
-      setTimeout(() => {
+    (function () {
+      'use strict';
+
+      function log(...args) { console.log('[HERMEX]', ...args); }
+
+      function $(sel) { return document.querySelector(sel); }
+
+      function hideAll() {
+        document.getElementById('m-onboarding')?.classList.add('hidden');
+        document.getElementById('m-login')?.classList.add('hidden');
+        document.getElementById('m-app')?.classList.add('hidden');
+      }
+
+      function showOnboarding() {
+        log('Mostrando ONBOARDING');
+        hideAll();
+        document.getElementById('m-onboarding')?.classList.remove('hidden');
+        try {
+          if (window.MobileOnboarding) MobileOnboarding.init();
+        } catch (e) { console.error('[Onboarding]', e); }
+      }
+
+      function showLogin() {
+        log('Mostrando LOGIN');
+        hideAll();
+        document.getElementById('m-login')?.classList.remove('hidden');
+        try {
+          if (window.MobileLogin) MobileLogin.init(function () { showApp(); });
+        } catch (e) { console.error('[Login]', e); }
+      }
+
+      function showApp() {
+        log('Mostrando APP');
+        hideAll();
+        document.getElementById('m-app')?.classList.remove('hidden');
+        try {
+          if (window.MobileScreens) MobileScreens.refreshAll();
+        } catch (e) { console.error('[Screens]', e); }
+        updateConnUI();
+      }
+
+      function updateConnUI() {
+        try {
+          const status = Sheets.getStatus();
+          const dot = $('#m-conn-dot');
+          const label = $('#m-conn-label');
+          if (dot && label) {
+            dot.classList.toggle('online', status.key === 'online');
+            label.textContent = status.key === 'online' ? 'Conectado' : 'Local';
+          }
+        } catch (e) {}
+      }
+
+      function hideSplash() {
         const splash = document.getElementById('hermex-splash');
         if (splash && !splash.classList.contains('hide')) {
-          console.warn('[Splash] Fallback activado');
           splash.classList.add('hide');
-          setTimeout(() => splash.style.display = 'none', 700);
+          setTimeout(function () { splash.style.display = 'none'; }, 700);
+        }
+      }
+
+      /* ============================================================
+         ARRANQUE
+         ============================================================ */
+      function boot() {
+        log('Boot iniciado');
+
+        // Tema
+        try {
+          if (window.Theme) {
+            Theme.apply();
+            Theme.applyMode(Storage.get().config.mode || 'dark');
+          }
+        } catch (e) { console.warn('[Theme]', e); }
+
+        // Inicializar subsistemas móviles
+        try {
+          if (window.MobileNav) {
+            MobileNav.init({
+              onScan: function () {
+                if (window.MobileScanner) {
+                  MobileScanner.open({
+                    onResult: function (code) {
+                      const products = Inventory.all();
+                      const found = products.find(function (p) {
+                        return p.sku.toLowerCase() === code.toLowerCase();
+                      });
+                      if (found) {
+                        MobileScreens.openMovementModal();
+                        MobileScreens.setVal('#m-mov-product-id', found.id);
+                        MobileScreens.setVal('#m-mov-product-search', found.sku + ' — ' + found.name);
+                      } else {
+                        MobileScreens.openProductModal();
+                        MobileScreens.setVal('#m-prod-sku', code);
+                      }
+                    }
+                  });
+                }
+              }
+            });
+            MobileNav.onChange(function (name) {
+              if (name === 'dashboard') MobileScreens.renderDashboard();
+              if (name === 'inventory') MobileScreens.renderInventory();
+              if (name === 'movements') MobileScreens.renderMovements();
+              if (name === 'settings')  MobileScreens.renderSettings();
+            });
+          }
+        } catch (e) { console.error('[Nav]', e); }
+
+        try {
+          if (window.MobileScreens) {
+            MobileScreens.init({
+              onScanForSearch: function () {
+                if (window.MobileScanner) {
+                  MobileScanner.open({
+                    onResult: function (code) {
+                      const input = $('#m-search-product');
+                      if (input) { input.value = code; MobileScreens.renderInventory(); }
+                      MobileNav.setScreen('inventory');
+                    }
+                  });
+                }
+              },
+              onScanForProduct: function () {
+                if (window.MobileScanner) {
+                  MobileScanner.open({
+                    onResult: function (code) {
+                      MobileScreens.setVal('#m-prod-sku', code);
+                      $('#m-prod-name')?.focus();
+                    }
+                  });
+                }
+              },
+              onScanForMovement: function () {
+                if (window.MobileScanner) {
+                  MobileScanner.open({
+                    onResult: function (code) {
+                      const products = Inventory.all();
+                      const found = products.find(function (p) {
+                        return p.sku.toLowerCase() === code.toLowerCase();
+                      });
+                      if (found) {
+                        MobileScreens.setVal('#m-mov-product-id', found.id);
+                        MobileScreens.setVal('#m-mov-product-search', found.sku + ' — ' + found.name);
+                        $('#m-mov-qty')?.focus();
+                      } else {
+                        MobileModal.toast('Código no encontrado', true);
+                      }
+                    }
+                  });
+                }
+              }
+            });
+          }
+        } catch (e) { console.error('[Screens.init]', e); }
+
+        // Header: tema y logout
+        $('#m-theme-toggle')?.addEventListener('click', function () {
+          const mode = Theme.toggleMode();
+          MobileModal.toast(mode === 'light' ? 'Modo claro' : 'Modo oscuro');
+        });
+
+        $('#m-logout-btn')?.addEventListener('click', function () {
+          MobileModal.confirm('¿Cerrar sesión?', function () {
+            Auth.logout();
+            showLogin();
+          });
+        });
+
+        // Evento: instalación completada
+        window.addEventListener('hermex:installed', function () {
+          log('Evento hermex:installed recibido');
+          try {
+            Theme.apply();
+            Theme.applyMode(Storage.get().config.mode || 'dark');
+          } catch (e) {}
+          showLogin();
+        });
+
+        // Decidir qué pantalla mostrar
+        let isInstalled = false;
+        let isLoggedIn = false;
+
+        try {
+          const db = Storage.get();
+          isInstalled = db.installed === true;
+          log('installed =', isInstalled);
+        } catch (e) { console.error('[Storage]', e); }
+
+        try {
+          isLoggedIn = Auth.isLoggedIn();
+          log('logged =', isLoggedIn);
+        } catch (e) { console.error('[Auth]', e); }
+
+        if (!isInstalled) {
+          showOnboarding();
+        } else if (isLoggedIn) {
+          showApp();
+        } else {
+          showLogin();
+        }
+
+        // Ocultar splash después de mostrar la vista
+        setTimeout(hideSplash, 2400);
+      }
+
+      // Ejecutar cuando el DOM esté listo
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+      } else {
+        boot();
+      }
+
+      // Fallback: si a los 5s el splash sigue visible, ocultarlo
+      setTimeout(function () {
+        const splash = document.getElementById('hermex-splash');
+        if (splash && !splash.classList.contains('hide')) {
+          console.warn('[HERMEX] Fallback splash activado');
+          splash.classList.add('hide');
+          setTimeout(function () { splash.style.display = 'none'; }, 700);
         }
       }, 5000);
-    });
 
-    /* ============ SERVICE WORKER ============ */
+      // Exponer showLogin/showApp para uso externo
+      window.HermexShowLogin = showLogin;
+      window.HermexShowApp = showApp;
+      window.HermexShowOnboarding = showOnboarding;
+
+    })();
+  </script>
+
+  <!-- SERVICE WORKER + PWA -->
+  <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
+      window.addEventListener('load', function () {
         navigator.serviceWorker.register('sw.js', { scope: './' })
-          .then((reg) => console.log('[PWA] SW registrado:', reg.scope))
-          .catch((err) => console.warn('[PWA] SW error:', err));
+          .then(function (reg) { console.log('[PWA] SW registrado:', reg.scope); })
+          .catch(function (err) { console.warn('[PWA] SW error:', err); });
       });
     }
 
-    /* ============ BOTÓN INSTALAR PWA ============ */
     let deferredPrompt = null;
-
     const installBanner = document.getElementById('m-install-banner');
     const installBtn = document.getElementById('m-install-btn');
     const installCard = document.getElementById('m-install-card');
 
-    window.addEventListener('beforeinstallprompt', (e) => {
+    window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();
       deferredPrompt = e;
-
       if (installBanner) installBanner.classList.add('show');
       if (installBtn) installBtn.style.display = 'flex';
       if (installCard) installCard.style.display = 'block';
-
       console.log('[PWA] Install prompt listo');
     });
 
-    const doInstall = async () => {
+    function doInstall() {
       if (!deferredPrompt) {
         alert('Para instalar: abre el menú del navegador y elige "Instalar aplicación" o "Añadir a pantalla de inicio".');
         return;
       }
       deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      console.log('[PWA] Resultado:', outcome);
-      deferredPrompt = null;
-
-      if (installBanner) installBanner.classList.remove('show');
-      if (installBtn) installBtn.style.display = 'none';
-      if (installCard) installCard.style.display = 'none';
-    };
+      deferredPrompt.userChoice.then(function (choice) {
+        console.log('[PWA] Resultado:', choice.outcome);
+        deferredPrompt = null;
+        if (installBanner) installBanner.classList.remove('show');
+        if (installBtn) installBtn.style.display = 'none';
+        if (installCard) installCard.style.display = 'none';
+      });
+    }
 
     if (installBanner) installBanner.addEventListener('click', doInstall);
     if (installBtn) installBtn.addEventListener('click', doInstall);
 
-    window.addEventListener('appinstalled', () => {
+    window.addEventListener('appinstalled', function () {
       console.log('[PWA] ¡App instalada!');
       if (installBanner) installBanner.classList.remove('show');
       if (installBtn) installBtn.style.display = 'none';
