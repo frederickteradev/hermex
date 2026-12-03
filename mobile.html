@@ -10,11 +10,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="HERMEX" />
 
-  <!-- ============ MANIFEST DINÁMICO CON SVG EMBEBIDO ============ -->
+  <!-- MANIFEST DINÁMICO -->
   <script>
     (function() {
       const ICON_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%231e1830'/><text x='256' y='360' font-family='Arial,sans-serif' font-weight='900' font-size='300' fill='%23c6ff24' text-anchor='middle'>H</text></svg>";
-
       const manifestJSON = {
         name: "HERMEX — Core Inventory System",
         short_name: "HERMEX",
@@ -26,33 +25,20 @@
         background_color: "#1e1830",
         theme_color: "#1e1830",
         icons: [
-          {
-            src: "data:image/svg+xml;utf8," + ICON_SVG,
-            sizes: "192x192",
-            type: "image/svg+xml",
-            purpose: "any maskable"
-          },
-          {
-            src: "data:image/svg+xml;utf8," + ICON_SVG,
-            sizes: "512x512",
-            type: "image/svg+xml",
-            purpose: "any maskable"
-          }
+          { src: "data:image/svg+xml;utf8," + ICON_SVG, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: "data:image/svg+xml;utf8," + ICON_SVG, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
         ]
       };
-
       const blob = new Blob([JSON.stringify(manifestJSON)], { type: 'application/json' });
       const manifestURL = URL.createObjectURL(blob);
       const link = document.createElement('link');
       link.rel = 'manifest';
       link.href = manifestURL;
       document.head.appendChild(link);
-
       const iconLink = document.createElement('link');
       iconLink.rel = 'icon';
       iconLink.href = 'data:image/svg+xml;utf8,' + ICON_SVG;
       document.head.appendChild(iconLink);
-
       const appleLink = document.createElement('link');
       appleLink.rel = 'apple-touch-icon';
       appleLink.href = 'data:image/svg+xml;utf8,' + ICON_SVG;
@@ -77,10 +63,9 @@
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/mobile.css" />
 
-  <!-- ZXing fallback escáner -->
   <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js" defer></script>
 
-  <!-- Estilos del splash + botón instalar móvil -->
+  <!-- ESTILOS: splash + botón instalar + VISIBILIDAD FORZADA -->
   <style>
     #hermex-splash {
       position: fixed; inset: 0; background: #1e1830;
@@ -132,7 +117,6 @@
       100% { width: 100%; }
     }
 
-    /* Botón instalar PWA móvil */
     #m-install-banner {
       display: none;
       background: linear-gradient(135deg, #c6ff24, #8e7fe3);
@@ -156,9 +140,33 @@
       50% { transform: scale(1.03); }
     }
     #m-install-banner.show { display: flex; }
+
+    /* ============================================================
+       FORZAR VISIBILIDAD: el onboarding se ve por defecto
+       ============================================================ */
+    #m-onboarding { display: flex !important; }
+    #m-login { display: none !important; }
+    #m-app { display: none !important; }
+
+    /* Si el body tiene la clase .show-login, mostrar login */
+    body.show-login #m-onboarding { display: none !important; }
+    body.show-login #m-login { display: flex !important; }
+    body.show-login #m-app { display: none !important; }
+
+    /* Si el body tiene la clase .show-app, mostrar app */
+    body.show-app #m-onboarding { display: none !important; }
+    body.show-app #m-login { display: none !important; }
+    body.show-app #m-app { display: flex !important; }
+
+    /* Ocultar todo mientras el splash esté visible */
+    body.splash-active #m-onboarding,
+    body.splash-active #m-login,
+    body.splash-active #m-app {
+      display: none !important;
+    }
   </style>
 </head>
-<body class="m-body">
+<body class="m-body splash-active">
 
   <!-- SPLASH ANIMADO -->
   <div id="hermex-splash">
@@ -169,7 +177,7 @@
   </div>
 
   <!-- ONBOARDING -->
-  <section id="m-onboarding" class="m-view hidden">
+  <section id="m-onboarding" class="m-view">
     <div class="m-onboarding-wrap">
       <div id="m-ob-choose" class="m-ob-pane">
         <div class="m-ob-logo">
@@ -201,7 +209,7 @@
         </button>
       </div>
 
-      <div id="m-ob-new" class="m-ob-pane hidden">
+      <div id="m-ob-new" class="m-ob-pane" style="display:none;">
         <button class="m-back-btn" data-ob-back>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
           Atrás
@@ -263,7 +271,7 @@
         </button>
       </div>
 
-      <div id="m-ob-existing" class="m-ob-pane hidden">
+      <div id="m-ob-existing" class="m-ob-pane" style="display:none;">
         <button class="m-back-btn" data-ob-back>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
           Atrás
@@ -291,7 +299,7 @@
   </section>
 
   <!-- LOGIN -->
-  <section id="m-login" class="m-view hidden">
+  <section id="m-login" class="m-view">
     <div class="m-login-wrap">
       <div class="m-login-logo">
         <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
@@ -326,7 +334,6 @@
           Conectar otro sistema
         </button>
 
-        <!-- BOTÓN INSTALAR PWA EN LOGIN MÓVIL -->
         <button type="button" id="m-install-banner">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Instalar HERMEX
@@ -336,7 +343,7 @@
   </section>
 
   <!-- APP PRINCIPAL -->
-  <div id="m-app" class="m-app hidden">
+  <div id="m-app" class="m-app">
     <header class="m-header">
       <div class="m-header-left">
         <div class="m-brand">HERMEX</div>
@@ -501,7 +508,6 @@
           </div>
         </div>
 
-        <!-- BOTÓN INSTALAR PWA EN AJUSTES -->
         <div class="m-card" id="m-install-card" style="display:none;">
           <div class="m-card-title">Instalar App</div>
           <p class="m-hint">Instala HERMEX en tu dispositivo para acceder más rápido.</p>
@@ -707,61 +713,21 @@
   <script src="js/mobile/mobile-login.js"></script>
 
   <!-- ============================================================
-       ARRANQUE AUTÓNOMO — Se ejecuta directamente en mobile.html
-       Decide qué pantalla mostrar sin depender de mobile-app.js
+       ARRANQUE — Decide qué vista mostrar
        ============================================================ -->
   <script>
     (function () {
       'use strict';
 
-      function log(...args) { console.log('[HERMEX]', ...args); }
+      function log() { console.log.apply(console, ['[HERMEX]'].concat([].slice.call(arguments))); }
 
-      function $(sel) { return document.querySelector(sel); }
-
-      function hideAll() {
-        document.getElementById('m-onboarding')?.classList.add('hidden');
-        document.getElementById('m-login')?.classList.add('hidden');
-        document.getElementById('m-app')?.classList.add('hidden');
-      }
-
-      function showOnboarding() {
-        log('Mostrando ONBOARDING');
-        hideAll();
-        document.getElementById('m-onboarding')?.classList.remove('hidden');
-        try {
-          if (window.MobileOnboarding) MobileOnboarding.init();
-        } catch (e) { console.error('[Onboarding]', e); }
-      }
-
-      function showLogin() {
-        log('Mostrando LOGIN');
-        hideAll();
-        document.getElementById('m-login')?.classList.remove('hidden');
-        try {
-          if (window.MobileLogin) MobileLogin.init(function () { showApp(); });
-        } catch (e) { console.error('[Login]', e); }
-      }
-
-      function showApp() {
-        log('Mostrando APP');
-        hideAll();
-        document.getElementById('m-app')?.classList.remove('hidden');
-        try {
-          if (window.MobileScreens) MobileScreens.refreshAll();
-        } catch (e) { console.error('[Screens]', e); }
-        updateConnUI();
-      }
-
-      function updateConnUI() {
-        try {
-          const status = Sheets.getStatus();
-          const dot = $('#m-conn-dot');
-          const label = $('#m-conn-label');
-          if (dot && label) {
-            dot.classList.toggle('online', status.key === 'online');
-            label.textContent = status.key === 'online' ? 'Conectado' : 'Local';
-          }
-        } catch (e) {}
+      function showView(view) {
+        const body = document.body;
+        body.classList.remove('splash-active', 'show-login', 'show-app');
+        if (view === 'login') body.classList.add('show-login');
+        else if (view === 'app') body.classList.add('show-app');
+        // 'onboarding' es el default (sin clase)
+        log('Vista:', view);
       }
 
       function hideSplash() {
@@ -772,43 +738,79 @@
         }
       }
 
-      /* ============================================================
-         ARRANQUE
-         ============================================================ */
       function boot() {
         log('Boot iniciado');
 
-        // Tema
-        try {
-          if (window.Theme) {
-            Theme.apply();
-            Theme.applyMode(Storage.get().config.mode || 'dark');
-          }
-        } catch (e) { console.warn('[Theme]', e); }
+        // Quitar splash-active a los 2.4s y mostrar la vista correcta
+        setTimeout(function () {
+          const body = document.body;
 
-        // Inicializar subsistemas móviles
+          // Tema
+          try {
+            if (window.Theme) {
+              Theme.apply();
+              Theme.applyMode(Storage.get().config.mode || 'dark');
+            }
+          } catch (e) {}
+
+          // Decidir vista
+          let isInstalled = false;
+          let isLoggedIn = false;
+
+          try {
+            const db = Storage.get();
+            isInstalled = db.installed === true;
+            log('installed =', isInstalled);
+          } catch (e) { console.error('[Storage]', e); }
+
+          try {
+            isLoggedIn = Auth.isLoggedIn();
+            log('logged =', isLoggedIn);
+          } catch (e) { console.error('[Auth]', e); }
+
+          if (!isInstalled) {
+            showView('onboarding');
+            try { if (window.MobileOnboarding) MobileOnboarding.init(); } catch (e) {}
+          } else if (isLoggedIn) {
+            showView('app');
+            try { if (window.MobileScreens) MobileScreens.refreshAll(); } catch (e) {}
+          } else {
+            showView('login');
+            try {
+              if (window.MobileLogin) MobileLogin.init(function () {
+                showView('app');
+                try { if (window.MobileScreens) MobileScreens.refreshAll(); } catch (e) {}
+              });
+            } catch (e) {}
+          }
+
+          // Quitar splash-active → las vistas se hacen visibles
+          body.classList.remove('splash-active');
+          setTimeout(hideSplash, 200);
+        }, 2200);
+      }
+
+      // Inicializar subsistemas móviles
+      function initSubsystems() {
         try {
           if (window.MobileNav) {
             MobileNav.init({
               onScan: function () {
-                if (window.MobileScanner) {
-                  MobileScanner.open({
-                    onResult: function (code) {
-                      const products = Inventory.all();
-                      const found = products.find(function (p) {
-                        return p.sku.toLowerCase() === code.toLowerCase();
-                      });
-                      if (found) {
-                        MobileScreens.openMovementModal();
-                        MobileScreens.setVal('#m-mov-product-id', found.id);
-                        MobileScreens.setVal('#m-mov-product-search', found.sku + ' — ' + found.name);
-                      } else {
-                        MobileScreens.openProductModal();
-                        MobileScreens.setVal('#m-prod-sku', code);
-                      }
+                if (!window.MobileScanner) return;
+                MobileScanner.open({
+                  onResult: function (code) {
+                    const products = Inventory.all();
+                    const found = products.find(function (p) { return p.sku.toLowerCase() === code.toLowerCase(); });
+                    if (found) {
+                      MobileScreens.openMovementModal();
+                      MobileScreens.setVal('#m-mov-product-id', found.id);
+                      MobileScreens.setVal('#m-mov-product-search', found.sku + ' — ' + found.name);
+                    } else {
+                      MobileScreens.openProductModal();
+                      MobileScreens.setVal('#m-prod-sku', code);
                     }
-                  });
-                }
+                  }
+                });
               }
             });
             MobileNav.onChange(function (name) {
@@ -824,121 +826,96 @@
           if (window.MobileScreens) {
             MobileScreens.init({
               onScanForSearch: function () {
-                if (window.MobileScanner) {
-                  MobileScanner.open({
-                    onResult: function (code) {
-                      const input = $('#m-search-product');
-                      if (input) { input.value = code; MobileScreens.renderInventory(); }
-                      MobileNav.setScreen('inventory');
-                    }
-                  });
-                }
+                if (!window.MobileScanner) return;
+                MobileScanner.open({
+                  onResult: function (code) {
+                    const input = document.querySelector('#m-search-product');
+                    if (input) { input.value = code; MobileScreens.renderInventory(); }
+                    MobileNav.setScreen('inventory');
+                  }
+                });
               },
               onScanForProduct: function () {
-                if (window.MobileScanner) {
-                  MobileScanner.open({
-                    onResult: function (code) {
-                      MobileScreens.setVal('#m-prod-sku', code);
-                      $('#m-prod-name')?.focus();
-                    }
-                  });
-                }
+                if (!window.MobileScanner) return;
+                MobileScanner.open({
+                  onResult: function (code) {
+                    MobileScreens.setVal('#m-prod-sku', code);
+                    document.querySelector('#m-prod-name')?.focus();
+                  }
+                });
               },
               onScanForMovement: function () {
-                if (window.MobileScanner) {
-                  MobileScanner.open({
-                    onResult: function (code) {
-                      const products = Inventory.all();
-                      const found = products.find(function (p) {
-                        return p.sku.toLowerCase() === code.toLowerCase();
-                      });
-                      if (found) {
-                        MobileScreens.setVal('#m-mov-product-id', found.id);
-                        MobileScreens.setVal('#m-mov-product-search', found.sku + ' — ' + found.name);
-                        $('#m-mov-qty')?.focus();
-                      } else {
-                        MobileModal.toast('Código no encontrado', true);
-                      }
+                if (!window.MobileScanner) return;
+                MobileScanner.open({
+                  onResult: function (code) {
+                    const products = Inventory.all();
+                    const found = products.find(function (p) { return p.sku.toLowerCase() === code.toLowerCase(); });
+                    if (found) {
+                      MobileScreens.setVal('#m-mov-product-id', found.id);
+                      MobileScreens.setVal('#m-mov-product-search', found.sku + ' — ' + found.name);
+                      document.querySelector('#m-mov-qty')?.focus();
+                    } else {
+                      MobileModal.toast('Código no encontrado', true);
                     }
-                  });
-                }
+                  }
+                });
               }
             });
           }
         } catch (e) { console.error('[Screens.init]', e); }
 
-        // Header: tema y logout
-        $('#m-theme-toggle')?.addEventListener('click', function () {
+        // Header: tema / logout
+        document.querySelector('#m-theme-toggle')?.addEventListener('click', function () {
           const mode = Theme.toggleMode();
           MobileModal.toast(mode === 'light' ? 'Modo claro' : 'Modo oscuro');
         });
 
-        $('#m-logout-btn')?.addEventListener('click', function () {
+        document.querySelector('#m-logout-btn')?.addEventListener('click', function () {
           MobileModal.confirm('¿Cerrar sesión?', function () {
             Auth.logout();
-            showLogin();
+            showView('login');
+            try {
+              if (window.MobileLogin) MobileLogin.init(function () {
+                showView('app');
+                try { if (window.MobileScreens) MobileScreens.refreshAll(); } catch (e) {}
+              });
+            } catch (e) {}
           });
         });
 
-        // Evento: instalación completada
+        // Evento de instalación
         window.addEventListener('hermex:installed', function () {
-          log('Evento hermex:installed recibido');
+          log('hermex:installed');
+          showView('login');
           try {
-            Theme.apply();
-            Theme.applyMode(Storage.get().config.mode || 'dark');
+            if (window.MobileLogin) MobileLogin.init(function () {
+              showView('app');
+              try { if (window.MobileScreens) MobileScreens.refreshAll(); } catch (e) {}
+            });
           } catch (e) {}
-          showLogin();
         });
-
-        // Decidir qué pantalla mostrar
-        let isInstalled = false;
-        let isLoggedIn = false;
-
-        try {
-          const db = Storage.get();
-          isInstalled = db.installed === true;
-          log('installed =', isInstalled);
-        } catch (e) { console.error('[Storage]', e); }
-
-        try {
-          isLoggedIn = Auth.isLoggedIn();
-          log('logged =', isLoggedIn);
-        } catch (e) { console.error('[Auth]', e); }
-
-        if (!isInstalled) {
-          showOnboarding();
-        } else if (isLoggedIn) {
-          showApp();
-        } else {
-          showLogin();
-        }
-
-        // Ocultar splash después de mostrar la vista
-        setTimeout(hideSplash, 2400);
       }
 
-      // Ejecutar cuando el DOM esté listo
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', boot);
+        document.addEventListener('DOMContentLoaded', function () {
+          initSubsystems();
+          boot();
+        });
       } else {
+        initSubsystems();
         boot();
       }
 
-      // Fallback: si a los 5s el splash sigue visible, ocultarlo
+      // Fallback: si a los 6s el splash sigue visible, forzar quitar todo
       setTimeout(function () {
         const splash = document.getElementById('hermex-splash');
         if (splash && !splash.classList.contains('hide')) {
-          console.warn('[HERMEX] Fallback splash activado');
+          console.warn('[HERMEX] Fallback de splash');
+          document.body.classList.remove('splash-active');
           splash.classList.add('hide');
           setTimeout(function () { splash.style.display = 'none'; }, 700);
         }
-      }, 5000);
-
-      // Exponer showLogin/showApp para uso externo
-      window.HermexShowLogin = showLogin;
-      window.HermexShowApp = showApp;
-      window.HermexShowOnboarding = showOnboarding;
-
+      }, 6000);
     })();
   </script>
 
@@ -963,7 +940,6 @@
       if (installBanner) installBanner.classList.add('show');
       if (installBtn) installBtn.style.display = 'flex';
       if (installCard) installCard.style.display = 'block';
-      console.log('[PWA] Install prompt listo');
     });
 
     function doInstall() {
@@ -973,7 +949,6 @@
       }
       deferredPrompt.prompt();
       deferredPrompt.userChoice.then(function (choice) {
-        console.log('[PWA] Resultado:', choice.outcome);
         deferredPrompt = null;
         if (installBanner) installBanner.classList.remove('show');
         if (installBtn) installBtn.style.display = 'none';
@@ -985,7 +960,6 @@
     if (installBtn) installBtn.addEventListener('click', doInstall);
 
     window.addEventListener('appinstalled', function () {
-      console.log('[PWA] ¡App instalada!');
       if (installBanner) installBanner.classList.remove('show');
       if (installBtn) installBtn.style.display = 'none';
       if (installCard) installCard.style.display = 'none';
